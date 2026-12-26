@@ -105,6 +105,7 @@ select:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 <div id="resourceDetail" class="panel hidden" style="margin-top:16px"></div>
 <div class="panel" style="margin-top:16px"><h3 id="courseDocsTitle">Documents de cours</h3><p class="muted" id="courseDocsText">Les PDF sont accessibles depuis chaque leçon du catalogue. Sélectionne une leçon pour ouvrir sa fiche.</p><button class="action" id="firstPdf">Ouvrir la fiche de la leçon 1</button></div></section>
 <div class="foot" id="footerText">48 cours, fiches PDF, quiz, coach pédagogique local et progression sauvegardée sur cet appareil ou synchronisée avec un compte.</div>
+<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V41</div>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="pricing-config.js"></script>
 <script>
@@ -860,7 +861,10 @@ if(v==='home'&&!les&&!rd())return;
 const r=document.getElementById('tlRange');
 const o={v:1,view:v,lesson:les,y:Math.round(window.scrollY||0),t:Date.now(),owner:(typeof authUser!=='undefined'&&authUser)?authUser.id:null,bpm:r?+r.value:null};
 const key=JSON.stringify([o.view,o.lesson,o.y,o.bpm]);if(key===last)return;last=key;wr(o)}
-setInterval(snap,2000);
+setInterval(snap,1000);
+['click','touchend','pointerup'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(snap,120),true));
+let st=0;addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(snap,350)},{passive:true});
+addEventListener('pageshow',()=>{last=''});addEventListener('freeze',snap);
 addEventListener('pagehide',snap);document.addEventListener('visibilitychange',()=>{if(document.hidden)snap()});
 const lo=document.getElementById('authLogoutBtn');if(lo)lo.addEventListener('click',()=>{try{localStorage.removeItem(K)}catch(e){}last=''});
 function ago(t){const m=Math.max(1,Math.round((Date.now()-t)/6e4)),X=T();return m<60?m+' '+X.m:m<1440?Math.round(m/60)+' '+X.h:Math.round(m/1440)+' '+X.d}
