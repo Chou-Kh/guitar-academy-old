@@ -105,7 +105,7 @@ select:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 <div id="resourceDetail" class="panel hidden" style="margin-top:16px"></div>
 <div class="panel" style="margin-top:16px"><h3 id="courseDocsTitle">Documents de cours</h3><p class="muted" id="courseDocsText">Les PDF sont accessibles depuis chaque leçon du catalogue. Sélectionne une leçon pour ouvrir sa fiche.</p><button class="action" id="firstPdf">Ouvrir la fiche de la leçon 1</button></div></section>
 <div class="foot" id="footerText">48 cours, fiches PDF, quiz, coach pédagogique local et progression sauvegardée sur cet appareil ou synchronisée avec un compte.</div>
-<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V57</div>
+<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V59</div>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="pricing-config.js"></script>
 <script>
@@ -774,14 +774,28 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopV()})})
 #spPanel.sp-full .sp-main{margin:2px 0}#spPanel.sp-full .sp-main .tl-btn{min-height:44px}
 #spPanel.sp-full .sp-ctl{margin:2px 0}
 #spPanel.sp-full .sp-grp{margin:2px 0;flex-wrap:nowrap;overflow-x:auto}#spPanel.sp-full .sp-chips{flex-wrap:nowrap}#spPanel.sp-full .sp-chips button{min-height:38px;white-space:nowrap}
-@media (orientation:landscape){#spPanel.sp-full{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto auto 1fr;column-gap:14px;align-content:start;--sph:clamp(26px,calc((100vh - 118px)/6),72px)}
-#spPanel.sp-full .sp-now{grid-column:1;grid-row:1;padding-right:0}
-#spPanel.sp-full .sp-scroll{grid-column:1;grid-row:2/5}
-#spPanel.sp-full #spMsg{grid-column:2;grid-row:1;margin-top:44px}
-#spPanel.sp-full #spHeard{grid-column:2;grid-row:2}
-#spPanel.sp-full .sp-main{grid-column:2;grid-row:3}
-#spPanel.sp-full .sp-more{grid-column:2;grid-row:4}
-#spPanel.sp-full .sp-main{gap:8px}#spPanel.sp-full .sp-main .tl-btn{flex:1 1 45%;font-size:.9rem;min-height:46px;padding:6px 8px}#spPanel.sp-full .sp-stl{display:none}#spPanel.sp-full .sp-tempo input{width:150px}#spPanel.sp-full .sp-ctl .tl-btn{min-height:40px}}
+@media (orientation:landscape){#spPanel.sp-full{display:grid;grid-template-columns:minmax(0,1fr) 188px;grid-template-rows:auto auto auto auto 1fr;column-gap:8px;row-gap:3px;align-content:start;padding:4px 8px;--sph:clamp(20px,calc((var(--vh,100vh) - 30px)/6),90px)}
+#spPanel.sp-full .sp-scroll{grid-column:1;grid-row:1/6;margin:0}
+#spPanel.sp-full .sp-board{padding:2px 0}
+#spPanel.sp-full .sp-now{grid-column:2;grid-row:1;padding-right:34px;font-size:1.05rem!important;line-height:1.1;margin:0}
+#spPanel.sp-full .sp-now small{display:inline;font-size:.65rem!important}
+#spPanel.sp-full #spMsg{grid-column:2;grid-row:2;margin:0;font-size:.68rem;line-height:1.15;min-height:1.1em}
+#spPanel.sp-full #spHeard{grid-column:2;grid-row:3;margin:0;font-size:.68rem;line-height:1.1;min-height:.9em}
+#spPanel.sp-full .sp-main{grid-column:2;grid-row:4;gap:3px;margin:0;flex-direction:column;align-items:stretch}
+#spPanel.sp-full .sp-more{grid-column:2;grid-row:5}
+#spPanel.sp-full .sp-exit{top:4px;right:6px;min-height:26px;min-width:26px;padding:0 7px;font-size:.8rem;line-height:1}
+#spPanel.sp-full .sp-exit .sp-t{display:none}
+#spPanel.sp-full .sp-main .tl-btn{flex:0 0 auto;font-size:.72rem;min-height:28px;padding:2px 6px;white-space:nowrap;line-height:1.1;border-radius:8px}
+#spPanel.sp-full .sp-ctl{gap:4px;margin:3px 0;flex-wrap:nowrap}
+#spPanel.sp-full .sp-ctl .tl-btn{min-height:28px;min-width:0;font-size:.72rem;padding:2px 8px;border-radius:8px;flex:1 1 0}
+#spPanel.sp-full .sp-t{display:none}
+#spPanel.sp-full .sp-stl,#spPanel.sp-full .sp-grp>span,#spPanel.sp-full .sp-more .sp-mh{display:none}
+#spPanel.sp-full .sp-grp{margin:3px 0}
+#spPanel.sp-full .sp-chips button{min-height:26px;min-width:0;font-size:.68rem;padding:1px 8px;border-radius:8px}
+#spPanel.sp-full .sp-ctl label{font-size:.68rem;display:flex;align-items:center;gap:3px}
+#spPanel.sp-full .sp-ctl input[type=checkbox]{width:14px;height:14px;margin:0}
+#spPanel.sp-full .sp-tempo{font-size:.68rem}#spPanel.sp-full .sp-tempo input{width:84px}
+#spPanel.sp-full .sp-nums{font-size:.55rem;line-height:1}#spPanel.sp-full .sp-nums .sp-zl{font-size:.5rem}}
 @media (orientation:portrait){#spPanel.sp-full .sp-rot{display:block;margin:0;color:#9fb6cc;font-size:.9rem}#spPanel.sp-full .sp-now{margin-top:34px;padding-right:0}#spPanel.sp-full{--sph:clamp(34px,6vh,64px)}}
 
 .sp-c.hit{background:rgba(33,216,135,.5)}.sp-mic{min-height:48px}.sp-mic.on{background:#21d887;color:#041018}
@@ -809,7 +823,7 @@ function maxFret(){return Math.max(5,...song().notes.map(n=>n.f+1))}
 function setSel(i){sel=i;const s=song();rng=i<0?[0,s.notes.length-1]:s.bars[i];loop=i>=0;idx=rng[0];finished=false}
 function build(){const grid=document.querySelector('#toolsView .tl-grid');if(!grid||$('spPanel'))return;
 const N=maxFret(),s=song(),p=document.createElement('div');p.className='panel';p.id='spPanel';p.dataset.keep='1';p.style.gridColumn='1/-1';
-p.innerHTML=`<button class="tl-btn sp-fsbtn" id="spFs" type="button">${t('fs')}</button><button class="tl-btn sp-exit" id="spExit" type="button">${t('fsx')}</button><h3>${t('h')}</h3>
+p.innerHTML=`<button class="tl-btn sp-fsbtn" id="spFs" type="button">${t('fs')}</button><button class="tl-btn sp-exit" id="spExit" type="button" aria-label="${t('fsx')}">${t('fsx').replace(/^(\S+)\s+(.*)$/,'$1<span class="sp-t"> $2</span>')}</button><h3>${t('h')}</h3>
 <div class="tl-big sp-now" id="spNow"></div>
 <div class="sp-scroll"><div class="sp-board" id="spB" style="grid-template-columns:repeat(${N+1},1fr)"></div>
 <div class="sp-nums" style="grid-template-columns:repeat(${N+1},1fr)">${[...Array(N+1)].map((_,i)=>i===0?`<span class="sp-zl">${t('zero')}</span>`:`<span>${i}</span>`).join('')}</div></div>
@@ -820,13 +834,13 @@ p.innerHTML=`<button class="tl-btn sp-fsbtn" id="spFs" type="button">${t('fs')}<
 <div class="sp-more">
 <p class="tl-help">${t('help')}</p>
 ${SONGS.length>1?`<label class="tl-muted">${t('song')} <select id="spSel">${SONGS.map((x,i)=>`<option value="${i}"${i===si?' selected':''}>${x.title[L()]||x.title.fr}</option>`).join('')}</select></label>`:''}
-<div class="tl-row sp-ctl"><button class="tl-btn" id="spRe" type="button">${t('restart')}</button><span class="tl-muted sp-stl">${t('st')}</span><button class="tl-btn" id="spPv" type="button" aria-label="prev">${t('prev')}</button><button class="tl-btn" id="spNx" type="button" aria-label="next">${t('next')}</button></div>
+<div class="tl-row sp-ctl"><button class="tl-btn" id="spRe" type="button">${t('restart').replace(/^(\S+)\s+(.*)$/,'$1<span class="sp-t"> $2</span>')}</button><span class="tl-muted sp-stl">${t('st')}</span><button class="tl-btn" id="spPv" type="button" aria-label="prev">${t('prev')}</button><button class="tl-btn" id="spNx" type="button" aria-label="next">${t('next')}</button></div>
 <p class="tl-help sp-mh">${t('micHelp')}</p>
 <div class="sp-grp"><span class="tl-muted">${t('pass')}</span><div class="ch-list sp-chips" id="spBars"><button type="button" data-b="-1" class="${sel<0?'on':''}">${t('all')}</button>${s.bars.map((b,i)=>`<button type="button" data-b="${i}" class="${sel===i?'on':''}">${t('bar')} ${i+1}</button>`).join('')}</div></div>
 <div class="tl-row sp-ctl"><label class="tl-muted"><input type="checkbox" id="spLoop"${loop?' checked':''}> ${t('loop')}</label><label class="tl-muted"><input type="checkbox" id="spSnd"${snd?' checked':''}> ${t('sound')}</label></div>
 <div class="tl-row sp-ctl"><label class="tl-muted sp-tempo">${t('tempo')} <input type="range" class="tl-r" id="spBpm" min="30" max="160" value="${bpm}"> <b id="spBpmV">${bpm}</b> BPM</label></div>
 <p class="tl-muted sp-cred" id="spCred"></p></div>`;
-p.classList.toggle('sp-full',full);
+p.classList.toggle('sp-full',full);if(full)setTimeout(setVh,0);
 const k=document.getElementById('nxPanel');if(k)k.after(p);else grid.appendChild(p);
 const b=$('spB');
 for(let r=0;r<6;r++)for(let f=0;f<=N;f++){const c=document.createElement('div');c.className='sp-c'+(f===0?' sp-zero':'');c.dataset.s=r;c.dataset.f=f;c.style.setProperty('--h',(1+r*.5)+'px');c.textContent=f===0?t('zn')[r]:'';c.onclick=()=>{if(audible())pl()(OPEN[r]+f)};b.appendChild(c)}
@@ -845,11 +859,14 @@ if($('spSel'))$('spSel').onchange=e=>{pause();si=+e.target.value;sel=-1;rng=[0,s
 show();setBtn();setMsg(listen?t('listen'):finished?t('done'):t('ready'));$('spCred').textContent=`${s.title[L()]||s.title.fr} · ${s.by} · ${t('lic')}`}
 
 let full=false;
-function setFull(on){full=on;document.body.classList.toggle('fq-lock',on);const pn=$('spPanel');if(pn)pn.classList.toggle('sp-full',on);
+function setVh(){const pn=$('spPanel');if(pn)pn.style.setProperty('--vh',Math.round(window.visualViewport?visualViewport.height:innerHeight)+'px')}
+function setFull(on){full=on;document.body.classList.toggle('fq-lock',on);const pn=$('spPanel');if(pn)pn.classList.toggle('sp-full',on);if(on)setVh();
 try{if(on){const d=document.documentElement;if(d.requestFullscreen&&!document.fullscreenElement)d.requestFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}
 else{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}}catch(e){}}
 document.addEventListener('fullscreenchange',()=>{if(full&&!document.fullscreenElement)setFull(false)});
 document.addEventListener('keydown',e=>{if(full&&e.key==='Escape')setFull(false)});
+for(const ev of ['resize','orientationchange'])window.addEventListener(ev,()=>{if(full)setTimeout(setVh,150)});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(full)setVh()});
 function setMsg(m){const e=$('spMsg');if(e)e.textContent=m}
 function setBtn(){const g=$('spGo');if(g)g.textContent=playing?t('pause'):t('play');const m=$('spMic');if(m){m.textContent=listen?t('micStop'):t('mic');m.classList.toggle('on',listen)}}
 function up(o){let j=idx+o;if(j<=rng[1])return j;if(!loop)return -1;const n=rng[1]-rng[0]+1;return rng[0]+((j-rng[0])%n)}
@@ -1128,8 +1145,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V57'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V57'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V59'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V59'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
