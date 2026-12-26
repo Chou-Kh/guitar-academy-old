@@ -105,7 +105,7 @@ select:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 <div id="resourceDetail" class="panel hidden" style="margin-top:16px"></div>
 <div class="panel" style="margin-top:16px"><h3 id="courseDocsTitle">Documents de cours</h3><p class="muted" id="courseDocsText">Les PDF sont accessibles depuis chaque leçon du catalogue. Sélectionne une leçon pour ouvrir sa fiche.</p><button class="action" id="firstPdf">Ouvrir la fiche de la leçon 1</button></div></section>
 <div class="foot" id="footerText">48 cours, fiches PDF, quiz, coach pédagogique local et progression sauvegardée sur cet appareil ou synchronisée avec un compte.</div>
-<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V53</div>
+<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V54</div>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="pricing-config.js"></script>
 <script>
@@ -761,63 +761,74 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopV()})})
 .sp-ctl{align-items:center;gap:10px;flex-wrap:wrap}.sp-ctl .tl-btn{min-height:44px;min-width:44px}.sp-go{min-width:120px}
 .sp-tempo input{width:min(220px,50vw);vertical-align:middle}
 .sp-cred{font-size:.8rem;margin-top:8px}
+.sp-grp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}.sp-grp>span{min-width:64px}.sp-chips{margin:0}.sp-chips button{min-height:44px;min-width:44px}
 </style>
 <script id="song-player">
 (function(){
 const L=()=>typeof language!=='undefined'?language:'fr';
-const TX={fr:{h:'Joue un morceau sur le manche',help:'La case bleue est la note à jouer maintenant. Les cases violettes sont les suivantes. Appuie sur Lecture et joue en même temps sur ta guitare.',play:'▶ Lecture',pause:'⏸ Pause',restart:'⏮ Début',prev:'◀',next:'▶',tempo:'Vitesse',sound:'Son',tb:'Timbre',tbn:{nylon:'Guitare classique',acoustic:'Guitare acoustique',electric:'Guitare électrique'},zero:'corde à vide',zn:['Mi','Si','Sol','Ré','La','Mi'],song:'Morceau',note:'Note',of:'sur',done:'Bravo, morceau terminé !',lic:'Domaine public',credit:'Crédit',ready:'Appuie sur Lecture pour commencer.',st:'Pas à pas :'},
-en:{h:'Play a song on the neck',help:'The blue fret is the note to play right now. Purple frets are coming next. Press Play and play along on your guitar.',play:'▶ Play',pause:'⏸ Pause',restart:'⏮ Start',prev:'◀',next:'▶',tempo:'Speed',sound:'Sound',tb:'Tone',tbn:{nylon:'Classical guitar',acoustic:'Acoustic guitar',electric:'Electric guitar'},zero:'open string',zn:['E','B','G','D','A','E'],song:'Song',note:'Note',of:'of',done:'Well done, song finished!',lic:'Public domain',credit:'Credit',ready:'Press Play to start.',st:'Step by step:'}};
+const TX={fr:{h:'Joue un morceau sur le manche',help:'La case bleue est la note à jouer maintenant. Les cases violettes sont les suivantes. Appuie sur Lecture et joue en même temps sur ta guitare. Pour t’entraîner, ralentis ou répète une seule mesure.',play:'▶ Lecture',pause:'⏸ Pause',restart:'⏮ Début',prev:'◀',next:'▶',tempo:'Tempo',speed:'Vitesse',pass:'Passage',all:'Tout le morceau',bar:'Mesure',loop:'Répéter en boucle',sound:'Son',zero:'corde à vide',zn:['Mi','Si','Sol','Ré','La','Mi'],song:'Morceau',note:'Note',of:'sur',done:'Bravo, passage terminé !',lic:'Domaine public',ready:'Appuie sur Lecture pour commencer.',st:'Pas à pas :'},
+en:{h:'Play a song on the neck',help:'The blue fret is the note to play right now. Purple frets are coming next. Press Play and play along on your guitar. To practise, slow down or repeat a single bar.',play:'▶ Play',pause:'⏸ Pause',restart:'⏮ Start',prev:'◀',next:'▶',tempo:'Tempo',speed:'Speed',pass:'Section',all:'Whole song',bar:'Bar',loop:'Repeat in a loop',sound:'Sound',zero:'open string',zn:['E','B','G','D','A','E'],song:'Song',note:'Note',of:'of',done:'Well done, section finished!',lic:'Public domain',ready:'Press Play to start.',st:'Step by step:'}};
 const t=k=>(TX[L()]||TX.fr)[k];
 const NF=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'],NE=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const nn=i=>(L()==='en'?NE:NF)[i];
 const OPEN=[64,59,55,50,45,40];
-// Morceaux : s = corde (0 = Mi aigu ... 5 = Mi grave), f = case (0 = corde à vide), d = durée en temps
-const SONGS=[{id:'ode',title:{fr:'Ode à la joie',en:'Ode to Joy'},by:'L. van Beethoven (1824)',lic:'pd',bpm:70,
+// Morceaux : s = corde (0 = Mi aigu ... 5 = Mi grave), f = case (0 = à vide), d = durée en temps ; bars = mesures [début, fin]
+const SONGS=[{id:'ode',title:{fr:'Ode à la joie',en:'Ode to Joy'},by:'L. van Beethoven (1824)',lic:'pd',bpm:70,bars:[[0,3],[4,7],[8,11],[12,14]],
  notes:[[0,0,1],[0,0,1],[0,1,1],[0,3,1],[0,3,1],[0,1,1],[0,0,1],[1,3,1],[1,1,1],[1,1,1],[1,3,1],[0,0,1],[0,0,1.5],[1,3,.5],[1,3,2]].map(n=>({s:n[0],f:n[1],d:n[2]}))}];
-let si=0,idx=0,playing=false,tm=null,bpm=+(localStorage.getItem('ga_song_bpm')||0)||SONGS[0].bpm,snd=localStorage.getItem('ga_song_snd')!=='0',finished=false;
+const MULTS=[.5,.75,1];
+const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
+let si=0,idx=0,playing=false,tm=null,bpm=+ls('ga_song_bpm',0)||SONGS[0].bpm,snd=ls('ga_song_snd','1')!=='0',finished=false,mult=MULTS.includes(+ls('ga_song_mult',1))?+ls('ga_song_mult',1):1,sel=-1,loop=false,rng=[0,SONGS[0].notes.length-1];
 const $=id=>document.getElementById(id);
 const song=()=>SONGS[si];
 const pl=()=>window.__pluck||function(){};
 function maxFret(){return Math.max(5,...song().notes.map(n=>n.f+1))}
+function setSel(i){sel=i;const s=song();rng=i<0?[0,s.notes.length-1]:s.bars[i];loop=i>=0;idx=rng[0];finished=false}
 function build(){const grid=document.querySelector('#toolsView .tl-grid');if(!grid||$('spPanel'))return;
-const N=maxFret(),p=document.createElement('div');p.className='panel';p.id='spPanel';p.dataset.keep='1';p.style.gridColumn='1/-1';p.style.setProperty('--spn',N+1);
+const N=maxFret(),s=song(),p=document.createElement('div');p.className='panel';p.id='spPanel';p.dataset.keep='1';p.style.gridColumn='1/-1';
 p.innerHTML=`<h3>${t('h')}</h3><p class="tl-help">${t('help')}</p>
-${SONGS.length>1?`<label class="tl-muted">${t('song')} <select id="spSel">${SONGS.map((s,i)=>`<option value="${i}"${i===si?' selected':''}>${s.title[L()]||s.title.fr}</option>`).join('')}</select></label>`:''}
+${SONGS.length>1?`<label class="tl-muted">${t('song')} <select id="spSel">${SONGS.map((x,i)=>`<option value="${i}"${i===si?' selected':''}>${x.title[L()]||x.title.fr}</option>`).join('')}</select></label>`:''}
 <div class="tl-big sp-now" id="spNow"></div>
 <div class="sp-scroll"><div class="sp-board" id="spB" style="grid-template-columns:repeat(${N+1},1fr)"></div>
 <div class="sp-nums" style="grid-template-columns:repeat(${N+1},1fr)">${[...Array(N+1)].map((_,i)=>i===0?`<span class="sp-zl">${t('zero')}</span>`:`<span>${i}</span>`).join('')}</div></div>
 <p id="spMsg" class="tl-muted" aria-live="polite"></p>
 <div class="tl-row sp-ctl"><button class="tl-btn sp-go" id="spGo" type="button"></button><button class="tl-btn" id="spRe" type="button">${t('restart')}</button><span class="tl-muted">${t('st')}</span><button class="tl-btn" id="spPv" type="button" aria-label="prev">${t('prev')}</button><button class="tl-btn" id="spNx" type="button" aria-label="next">${t('next')}</button></div>
-<div class="tl-row sp-ctl"><label class="tl-muted sp-tempo">${t('tempo')} <input type="range" class="tl-r" id="spBpm" min="30" max="160" value="${bpm}"> <b id="spBpmV">${bpm}</b> BPM</label><label class="tl-muted"><input type="checkbox" id="spSnd"${snd?' checked':''}> ${t('sound')}</label></div>
+<div class="sp-grp"><span class="tl-muted">${t('speed')}</span><div class="ch-list sp-chips" id="spMult">${MULTS.map(m=>`<button type="button" data-m="${m}" class="${m===mult?'on':''}">${Math.round(m*100)} %</button>`).join('')}</div></div>
+<div class="sp-grp"><span class="tl-muted">${t('pass')}</span><div class="ch-list sp-chips" id="spBars"><button type="button" data-b="-1" class="${sel<0?'on':''}">${t('all')}</button>${s.bars.map((b,i)=>`<button type="button" data-b="${i}" class="${sel===i?'on':''}">${t('bar')} ${i+1}</button>`).join('')}</div></div>
+<div class="tl-row sp-ctl"><label class="tl-muted"><input type="checkbox" id="spLoop"${loop?' checked':''}> ${t('loop')}</label><label class="tl-muted"><input type="checkbox" id="spSnd"${snd?' checked':''}> ${t('sound')}</label></div>
+<div class="tl-row sp-ctl"><label class="tl-muted sp-tempo">${t('tempo')} <input type="range" class="tl-r" id="spBpm" min="30" max="160" value="${bpm}"> <b id="spBpmV">${bpm}</b> BPM</label></div>
 <p class="tl-muted sp-cred" id="spCred"></p>`;
 const k=document.getElementById('nxPanel');if(k)k.after(p);else grid.appendChild(p);
 const b=$('spB');
-for(let s=0;s<6;s++)for(let f=0;f<=N;f++){const c=document.createElement('div');c.className='sp-c'+(f===0?' sp-zero':'');c.dataset.s=s;c.dataset.f=f;c.style.setProperty('--h',(1+s*.5)+'px');c.textContent=f===0?t('zn')[s]:'';c.onclick=()=>{if(snd)pl()(OPEN[s]+f)};b.appendChild(c)}
+for(let r=0;r<6;r++)for(let f=0;f<=N;f++){const c=document.createElement('div');c.className='sp-c'+(f===0?' sp-zero':'');c.dataset.s=r;c.dataset.f=f;c.style.setProperty('--h',(1+r*.5)+'px');c.textContent=f===0?t('zn')[r]:'';c.onclick=()=>{if(snd)pl()(OPEN[r]+f)};b.appendChild(c)}
 const dt=document.createElement('div');dt.className='sp-dots';dt.style.gridTemplateColumns=`repeat(${N+1},1fr)`;[3,5,7,9,12].forEach(f=>{if(f>N)return;const m=document.createElement('span');m.className='sp-m'+(f===12?' two':'');m.style.gridColumn=String(f+1);m.innerHTML=f===12?'<i></i><i></i>':'<i></i>';dt.appendChild(m)});b.appendChild(dt);
 $('spGo').onclick=()=>playing?pause():play();
-$('spRe').onclick=()=>{pause();idx=0;finished=false;show();setMsg(t('ready'))};
-$('spPv').onclick=()=>{pause();finished=false;idx=Math.max(0,idx-1);show(true)};
-$('spNx').onclick=()=>{pause();finished=false;idx=Math.min(song().notes.length-1,idx+1);show(true)};
+$('spRe').onclick=()=>{pause();idx=rng[0];finished=false;show();setMsg(t('ready'))};
+$('spPv').onclick=()=>{pause();finished=false;idx=Math.max(rng[0],idx-1);show(true)};
+$('spNx').onclick=()=>{pause();finished=false;idx=Math.min(rng[1],idx+1);show(true)};
 $('spBpm').oninput=e=>{bpm=+e.target.value;$('spBpmV').textContent=bpm;try{localStorage.setItem('ga_song_bpm',bpm)}catch(x){}};
 $('spSnd').onchange=e=>{snd=e.target.checked;try{localStorage.setItem('ga_song_snd',snd?'1':'0')}catch(x){}};
-if($('spSel'))$('spSel').onchange=e=>{pause();si=+e.target.value;idx=0;finished=false;const o=$('spPanel');o.remove();build()};
-show();setBtn();setMsg(finished?t('done'):t('ready'));const s=song();$('spCred').textContent=`${s.title[L()]||s.title.fr} · ${s.by} · ${t('lic')}`}
+$('spLoop').onchange=e=>{loop=e.target.checked};
+$('spMult').querySelectorAll('button').forEach(x=>x.onclick=()=>{mult=+x.dataset.m;try{localStorage.setItem('ga_song_mult',mult)}catch(e){}$('spMult').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x))});
+$('spBars').querySelectorAll('button').forEach(x=>x.onclick=()=>{pause();setSel(+x.dataset.b);$('spBars').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));$('spLoop').checked=loop;show();setMsg(t('ready'))});
+if($('spSel'))$('spSel').onchange=e=>{pause();si=+e.target.value;sel=-1;rng=[0,song().notes.length-1];loop=false;idx=0;finished=false;$('spPanel').remove();build()};
+show();setBtn();setMsg(finished?t('done'):t('ready'));$('spCred').textContent=`${s.title[L()]||s.title.fr} · ${s.by} · ${t('lic')}`}
 function setMsg(m){const e=$('spMsg');if(e)e.textContent=m}
 function setBtn(){const g=$('spGo');if(g)g.textContent=playing?t('pause'):t('play')}
+function up(o){let j=idx+o;if(j<=rng[1])return j;if(!loop)return -1;const n=rng[1]-rng[0]+1;return rng[0]+((j-rng[0])%n)}
 function show(sound){const b=$('spB');if(!b)return;const ns=song().notes;
-b.querySelectorAll('.sp-c').forEach(c=>{c.classList.remove('cur','n1','n2');c.removeAttribute('data-n');if(+c.dataset.f!==0)c.textContent=''; else c.textContent=t('zn')[+c.dataset.s]});
-const cell=(n)=>b.querySelector(`.sp-c[data-s="${n.s}"][data-f="${n.f}"]`);
-void b.offsetWidth;[[2,'n2'],[1,'n1'],[0,'cur']].forEach(([o,cl])=>{const n=ns[idx+o];if(!n)return;const c=cell(n);if(!c)return;c.classList.add(cl);c.textContent=nn((OPEN[n.s]+n.f)%12)});
+b.querySelectorAll('.sp-c').forEach(c=>{c.classList.remove('cur','n1','n2');c.removeAttribute('data-n');c.textContent=+c.dataset.f!==0?'':t('zn')[+c.dataset.s]});
+const cell=n=>b.querySelector(`.sp-c[data-s="${n.s}"][data-f="${n.f}"]`);
+void b.offsetWidth;[[2,'n2'],[1,'n1'],[0,'cur']].forEach(([o,cl])=>{const j=up(o);if(j<0)return;const n=ns[j],c=cell(n);if(!c)return;c.classList.add(cl);c.textContent=nn((OPEN[n.s]+n.f)%12)});
 const cur=ns[idx];$('spNow').innerHTML=`${nn((OPEN[cur.s]+cur.f)%12)} <small class="tl-muted" style="font-size:1rem">${t('note')} ${idx+1} ${t('of')} ${ns.length}</small>`;
 if(sound&&snd)pl()(OPEN[cur.s]+cur.f)}
-function tick(){if(!playing)return;const ns=song().notes,n=ns[idx];show(true);const ms=n.d*60000/bpm;
-tm=setTimeout(()=>{if(!playing)return;if(idx>=ns.length-1){playing=false;finished=true;idx=0;show();setBtn();setMsg(t('done'));return}idx++;tick()},ms)}
-function play(){if(finished){idx=0;finished=false}playing=true;setBtn();setMsg('');tick()}
+function tick(){if(!playing)return;const ns=song().notes,n=ns[idx];show(true);const beat=60000/(bpm*mult),last=idx>=rng[1];
+tm=setTimeout(()=>{if(!playing)return;if(last){if(loop){idx=rng[0];tick();return}playing=false;finished=true;idx=rng[0];show();setBtn();setMsg(t('done'));return}idx++;tick()},n.d*beat+(last&&loop?beat*.5:0))}
+function play(){if(finished||idx<rng[0]||idx>rng[1]){idx=rng[0];finished=false}playing=true;setBtn();setMsg('');tick()}
 function pause(){playing=false;clearTimeout(tm);setBtn()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause()});
 document.addEventListener('click',e=>{if(playing&&e.target.closest&&e.target.closest('.nav'))pause()},true);
 const _r=renderAll;renderAll=function(){_r();build()};
-window.__spState=()=>({idx,playing,bpm,N:maxFret()});
+window.__spState=()=>({idx,playing,bpm,mult,sel,loop,rng:rng.slice(),N:maxFret()});
 })();
 </script>
 
@@ -1058,8 +1069,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V53'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V53'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V54'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V54'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
