@@ -105,7 +105,7 @@ select:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 <div id="resourceDetail" class="panel hidden" style="margin-top:16px"></div>
 <div class="panel" style="margin-top:16px"><h3 id="courseDocsTitle">Documents de cours</h3><p class="muted" id="courseDocsText">Les PDF sont accessibles depuis chaque leçon du catalogue. Sélectionne une leçon pour ouvrir sa fiche.</p><button class="action" id="firstPdf">Ouvrir la fiche de la leçon 1</button></div></section>
 <div class="foot" id="footerText">48 cours, fiches PDF, quiz, coach pédagogique local et progression sauvegardée sur cet appareil ou synchronisée avec un compte.</div>
-<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V52</div>
+<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V53</div>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="pricing-config.js"></script>
 <script>
@@ -435,7 +435,7 @@ if(q.att>0){let ns=0;for(let i=0;i<Math.floor(sr*.012);i++){ns+=.15*(rnd()-ns);o
 const c=1-Math.exp(-2*Math.PI*q.fc/sr);let y1=0,y2=0,mx=0;for(let i=0;i<N;i++){y1+=c*(out[i]-y1);y2+=c*(y1-y2);out[i]=y2;if(Math.abs(y2)>mx)mx=Math.abs(y2)}
 const tail=sr*.2;for(let i=0;i<N;i++){let e=i>N-tail?(N-i)/tail:1;out[i]=out[i]/(mx||1)*.9*e}
 return ksCache[key]=out}
-window.__timbre=(()=>{try{return localStorage.getItem('ga_timbre')||'acoustic'}catch(e){return'acoustic'}})();const TB=()=>KSP[window.__timbre]?window.__timbre:'acoustic';
+window.__timbre='electric';const TB=()=>'electric';
 function noteURL(m){const key=TB()+m;if(wavCache[key])return wavCache[key];const b=ksBuf(m,TB()),pcm=new Int16Array(b.length);for(let i=0;i<b.length;i++)pcm[i]=Math.round(b[i]*32767);return wavCache[key]=mkWav(pcm,44100)}
 function poolInit(){if(apool)return;silentURL=mkWav(new Int16Array(400),8000);apool=[...Array(8)].map(()=>{const a=new Audio();a.preload='auto';a.setAttribute('playsinline','');a.__s=silentURL;a.src=silentURL;const p=a.play();if(p&&p.then)p.then(()=>{if(a.__s===silentURL)a.pause()}).catch(()=>{});return a})}
 window.__pluck=function(m,d){return pluck(m,d)};
@@ -788,7 +788,7 @@ ${SONGS.length>1?`<label class="tl-muted">${t('song')} <select id="spSel">${SONG
 <div class="sp-nums" style="grid-template-columns:repeat(${N+1},1fr)">${[...Array(N+1)].map((_,i)=>i===0?`<span class="sp-zl">${t('zero')}</span>`:`<span>${i}</span>`).join('')}</div></div>
 <p id="spMsg" class="tl-muted" aria-live="polite"></p>
 <div class="tl-row sp-ctl"><button class="tl-btn sp-go" id="spGo" type="button"></button><button class="tl-btn" id="spRe" type="button">${t('restart')}</button><span class="tl-muted">${t('st')}</span><button class="tl-btn" id="spPv" type="button" aria-label="prev">${t('prev')}</button><button class="tl-btn" id="spNx" type="button" aria-label="next">${t('next')}</button></div>
-<div class="tl-row sp-ctl"><label class="tl-muted sp-tempo">${t('tempo')} <input type="range" class="tl-r" id="spBpm" min="30" max="160" value="${bpm}"> <b id="spBpmV">${bpm}</b> BPM</label><label class="tl-muted"><input type="checkbox" id="spSnd"${snd?' checked':''}> ${t('sound')}</label><label class="tl-muted">${t('tb')} <select id="spTb">${['nylon','acoustic','electric'].map(k=>`<option value="${k}"${k===window.__timbre?' selected':''}>${t('tbn')[k]}</option>`).join('')}</select></label></div>
+<div class="tl-row sp-ctl"><label class="tl-muted sp-tempo">${t('tempo')} <input type="range" class="tl-r" id="spBpm" min="30" max="160" value="${bpm}"> <b id="spBpmV">${bpm}</b> BPM</label><label class="tl-muted"><input type="checkbox" id="spSnd"${snd?' checked':''}> ${t('sound')}</label></div>
 <p class="tl-muted sp-cred" id="spCred"></p>`;
 const k=document.getElementById('nxPanel');if(k)k.after(p);else grid.appendChild(p);
 const b=$('spB');
@@ -799,7 +799,6 @@ $('spRe').onclick=()=>{pause();idx=0;finished=false;show();setMsg(t('ready'))};
 $('spPv').onclick=()=>{pause();finished=false;idx=Math.max(0,idx-1);show(true)};
 $('spNx').onclick=()=>{pause();finished=false;idx=Math.min(song().notes.length-1,idx+1);show(true)};
 $('spBpm').oninput=e=>{bpm=+e.target.value;$('spBpmV').textContent=bpm;try{localStorage.setItem('ga_song_bpm',bpm)}catch(x){}};
-$('spTb').onchange=e=>{window.__timbre=e.target.value;try{localStorage.setItem('ga_timbre',e.target.value)}catch(x){}const n=song().notes[idx];pl()(OPEN[n.s]+n.f)};
 $('spSnd').onchange=e=>{snd=e.target.checked;try{localStorage.setItem('ga_song_snd',snd?'1':'0')}catch(x){}};
 if($('spSel'))$('spSel').onchange=e=>{pause();si=+e.target.value;idx=0;finished=false;const o=$('spPanel');o.remove();build()};
 show();setBtn();setMsg(finished?t('done'):t('ready'));const s=song();$('spCred').textContent=`${s.title[L()]||s.title.fr} · ${s.by} · ${t('lic')}`}
@@ -1059,8 +1058,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V52'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V52'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V53'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V53'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
