@@ -843,4 +843,47 @@ renderLanding();
 </script>
 <!--gate:end-->
 
+<script id="resume">
+(function(){
+const K='ga_last',MAX=30*864e5,VIEWS=['home','catalog','detail','progress','coach','resources','tools'];
+const TX={fr:{q:'Reprendre où tu t’en étais ?',r:'Reprendre',n:'Non merci',ago:'dernière activité',l:'Leçon',v:{home:'Accueil',catalog:'Catalogue des leçons',progress:'Ma progression',coach:'Guitar Coach',resources:'Ressources',tools:'Outils de pratique'},m:'min',h:'h',d:'j'},
+en:{q:'Pick up where you left off?',r:'Resume',n:'No thanks',ago:'last activity',l:'Lesson',v:{home:'Home',catalog:'Lesson catalogue',progress:'My progress',coach:'Guitar Coach',resources:'Resources',tools:'Practice tools'},m:'min',h:'h',d:'d'}};
+const lg=()=>(typeof language!=='undefined'&&language==='en')?'en':'fr', T=()=>TX[lg()];
+const rd=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}};
+const wr=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
+const gated=()=>document.body.classList.contains('gated');
+function cur(){for(const v of VIEWS){const e=document.getElementById(v+'View');if(e&&!e.classList.contains('hidden'))return v}return 'home'}
+let live=false,last='';
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{live=true},{capture:true,passive:true,once:true}));
+function snap(){if(!live||gated())return;const v=cur(),les=(v==='detail'&&typeof current!=='undefined'&&current)?current.id:null;
+if(v==='home'&&!les&&!rd())return;
+const r=document.getElementById('tlRange');
+const o={v:1,view:v,lesson:les,y:Math.round(window.scrollY||0),t:Date.now(),owner:(typeof authUser!=='undefined'&&authUser)?authUser.id:null,bpm:r?+r.value:null};
+const key=JSON.stringify([o.view,o.lesson,o.y,o.bpm]);if(key===last)return;last=key;wr(o)}
+setInterval(snap,2000);
+addEventListener('pagehide',snap);document.addEventListener('visibilitychange',()=>{if(document.hidden)snap()});
+const lo=document.getElementById('authLogoutBtn');if(lo)lo.addEventListener('click',()=>{try{localStorage.removeItem(K)}catch(e){}last=''});
+function ago(t){const m=Math.max(1,Math.round((Date.now()-t)/6e4)),X=T();return m<60?m+' '+X.m:m<1440?Math.round(m/60)+' '+X.h:Math.round(m/1440)+' '+X.d}
+function label(o){const X=T();if(o.view==='detail'&&o.lesson&&typeof lessons!=='undefined'){const l=lessons.find(x=>x.id===o.lesson);if(l){let ti='';try{ti=(content(l)||{}).title||''}catch(e){}return X.l+' '+l.order+' : '+(ti||l.title)}}return X.v[o.view]||X.v.home}
+function restore(o){try{
+if(o.view==='detail'&&o.lesson&&typeof openLesson==='function')openLesson(o.lesson);
+else{const b=document.querySelector('.nav[data-view="'+o.view+'"]');if(b)b.click()}
+if(o.bpm){setTimeout(()=>{const r=document.getElementById('tlRange');if(r){r.value=o.bpm;r.dispatchEvent(new Event('input',{bubbles:true}))}},200)}
+[150,600,1500].forEach(ms=>setTimeout(()=>window.scrollTo(0,o.y||0),ms))}catch(e){}}
+let pending=null;
+(function init(){const o=rd();if(!o||o.v!==1||Date.now()-o.t>MAX)return;
+if(o.view==='home'&&!o.lesson)return;
+pending=o})();
+const css=document.createElement('style');css.textContent='#resumeBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;width:min(560px,calc(100% - 24px));background:#0d2238;border:1px solid #22d3ee;border-radius:14px;padding:12px 14px;color:#eaf8ff;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:1rem}#resumeBar b{display:block;margin-bottom:2px}#resumeBar small{display:block;color:#9fb6cc;margin:2px 0 10px}#resumeBar .rb{display:flex;gap:8px;flex-wrap:wrap}#resumeBar button{font:inherit;border-radius:10px;padding:8px 14px;border:1px solid #315779;background:transparent;color:#eaf8ff;cursor:pointer}#resumeBar button.go{background:#22d3ee;color:#04202b;border-color:#22d3ee;font-weight:700}';document.head.appendChild(css);
+function close(){const e=document.getElementById('resumeBar');if(e)e.remove();pending=null;live=true}
+function show(){if(!pending||document.getElementById('resumeBar')||gated())return;const o=pending,X=T();
+const d=document.createElement('div');d.id='resumeBar';d.setAttribute('role','dialog');d.setAttribute('aria-label',X.q);
+d.innerHTML='<b>'+X.q+'</b><div>'+label(o)+'</div><small>'+X.ago+' : '+ago(o.t)+'</small><div class="rb"><button class="go" type="button" id="rbGo">'+X.r+'</button><button type="button" id="rbNo">'+X.n+'</button></div>';
+document.body.appendChild(d);
+document.getElementById('rbGo').onclick=()=>{const p=o;close();restore(p)};
+document.getElementById('rbNo').onclick=()=>{close();last='';snap()}}
+setInterval(()=>{if(pending&&!gated()&&cur()==='home'&&!document.getElementById('resumeBar')){const own=(typeof authUser!=='undefined'&&authUser)?authUser.id:null;if(pending.owner&&own&&pending.owner!==own){pending=null;return}show()}},700);
+window.__resumeSnap=snap;
+})();
+</script>
 </body></html>
