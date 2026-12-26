@@ -105,7 +105,7 @@ select:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 <div id="resourceDetail" class="panel hidden" style="margin-top:16px"></div>
 <div class="panel" style="margin-top:16px"><h3 id="courseDocsTitle">Documents de cours</h3><p class="muted" id="courseDocsText">Les PDF sont accessibles depuis chaque leçon du catalogue. Sélectionne une leçon pour ouvrir sa fiche.</p><button class="action" id="firstPdf">Ouvrir la fiche de la leçon 1</button></div></section>
 <div class="foot" id="footerText">48 cours, fiches PDF, quiz, coach pédagogique local et progression sauvegardée sur cet appareil ou synchronisée avec un compte.</div>
-<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V45</div>
+<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V46</div>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="pricing-config.js"></script>
 <script>
@@ -399,8 +399,8 @@ draw();
 <script>
 (function(){
 const L=()=>typeof language!=='undefined'?language:'fr';
-const T={fr:{quiz:'Trouve la note sur le manche',fs:'⛶ Plein écran',fsx:'✕ Quitter',rot:'↻ Tourne ton appareil à l’horizontale pour un manche plus grand.',on:'sur la corde',str:['Mi aigu','Si','Sol','Ré','La','Mi grave'],good:'Bravo !',wrongS:'Pas la bonne corde.',wrong:'Ça, c’est un',skip:'Note suivante',score:'Série',best:'Record',ch:'Accords de base',play:'▶ Écouter',chH:'Touche un accord pour voir où poser les doigts et l’entendre.',leg:'Chiffre = doigt (1 index, 2 majeur, 3 annulaire, 4 auriculaire) · ○ = corde à vide · ✕ = ne pas jouer · Corde grave en bas, comme sur une tablature.',qH:'Case 0 = corde jouée sans doigt. Touche la case où se trouve la note demandée, sur la corde indiquée. La corde du haut est la plus fine.'},
-en:{quiz:'Find the note on the neck',fs:'⛶ Full screen',fsx:'✕ Exit',rot:'↻ Turn your device sideways for a bigger neck.',on:'on the',str:['high E','B','G','D','A','low E'],good:'Well done!',wrongS:'Wrong string.',wrong:'That’s a',skip:'Next note',score:'Streak',best:'Best',ch:'Basic chords',play:'▶ Listen',chH:'Tap a chord to see where to put your fingers and hear it.',leg:'Number = finger (1 index, 2 middle, 3 ring, 4 pinky) · ○ = open string · ✕ = don’t play · Low string at the bottom, like in a tab.',qH:'Fret 0 = string played with no finger. Tap the fret where the note is, on the string shown. The top string is the thinnest.'}};
+const T={fr:{quiz:'Trouve la note sur le manche',fs:'⛶ Plein écran',fsx:'✕ Quitter',rot:'↻ Tourne ton appareil à l’horizontale pour un manche plus grand.',on:'sur la corde',str:['Mi aigu','Si','Sol','Ré','La','Mi grave'],good:'Bravo !',wrongS:'Pas la bonne corde.',wrong:'Ça, c’est un',skip:'Note suivante',score:'Série',best:'Record',ch:'Accords de base',play:'▶ Écouter',chH:'Touche un accord pour voir où poser les doigts et l’entendre.',leg:'Chiffre = doigt (1 index, 2 majeur, 3 annulaire, 4 auriculaire) · ○ = corde à vide · ✕ = ne pas jouer · Corde grave en bas, comme sur une tablature.',qH:'La colonne grise donne le nom de chaque corde à vide (jouée sans doigt). Touche la case où se trouve la note demandée, sur la corde indiquée. La corde du haut est la plus fine. La case 12 donne la même note que la corde à vide.',zero:'corde à vide',zn:['Mi','Si','Sol','Ré','La','Mi']},
+en:{quiz:'Find the note on the neck',fs:'⛶ Full screen',fsx:'✕ Exit',rot:'↻ Turn your device sideways for a bigger neck.',on:'on the',str:['high E','B','G','D','A','low E'],good:'Well done!',wrongS:'Wrong string.',wrong:'That’s a',skip:'Next note',score:'Streak',best:'Best',ch:'Basic chords',play:'▶ Listen',chH:'Tap a chord to see where to put your fingers and hear it.',leg:'Number = finger (1 index, 2 middle, 3 ring, 4 pinky) · ○ = open string · ✕ = don’t play · Low string at the bottom, like in a tab.',qH:'The grey column shows the name of each open string (played with no finger). Tap the fret where the note is, on the string shown. The top string is the thinnest. Fret 12 gives the same note as the open string.',zero:'open string',zn:['E','B','G','D','A','E']}};
 const t=k=>(T[L()]||T.fr)[k];
 const NF=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'],NE=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const nn=i=>(L()==='en'?NE:NF)[i];
@@ -421,10 +421,10 @@ return s+'</svg>'}
 function add(){const grid=document.querySelector('#toolsView .tl-grid');if(!grid)return;
 const p1=document.createElement('div');p1.className='panel';p1.style.gridColumn='1/-1';
 p1.innerHTML=`<button class="tl-btn fq-fs" id="fqFs" type="button">${t('fs')}</button><button class="tl-btn fq-exit" id="fqExit" type="button">${t('fsx')}</button><h3>${t('quiz')}</h3><p class="tl-help">${t('qH')}</p><div class="tl-big" style="font-size:2.2rem">${nn(q.n)} <small class="tl-muted" style="font-size:1rem">${t('on')} ${t('str')[q.s]}</small></div>
-<div class="fq-scroll"><div class="fq-board" id="fqB"></div><div class="fq-nums">${[...Array(13)].map((_,i)=>`<span>${i}</span>`).join('')}</div></div>
+<div class="fq-scroll"><div class="fq-board" id="fqB"></div><div class="fq-nums">${[...Array(13)].map((_,i)=>i===0?`<span class="fq-zl">${t('zero')}</span>`:`<span>${i}</span>`).join('')}</div></div>
 <p class="fq-rot">${t('rot')}</p><p id="fqMsg" class="tl-muted" aria-live="polite"></p><div class="tl-row"><span>${t('score')} : <b id="fqS">${streak}</b></span><span>${t('best')} : <b id="fqR">${best}</b></span><button class="tl-btn" id="fqSkip">${t('skip')}</button></div>`;
 grid.appendChild(p1);const b=p1.querySelector('#fqB');
-OPEN.forEach((o,s)=>{for(let f=0;f<13;f++){const c=document.createElement('button');c.className='fq-c';c.style.setProperty('--h',(1+s*.5)+'px');c.setAttribute('aria-label',t('str')[s]+' '+f);c.onclick=()=>tap(s,f,c);b.appendChild(c)}});
+OPEN.forEach((o,s)=>{for(let f=0;f<13;f++){const c=document.createElement('button');c.className='fq-c';c.style.setProperty('--h',(1+s*.5)+'px');c.setAttribute('aria-label',t('str')[s]+' '+f);if(f===0){c.className='fq-c fq-zero';c.disabled=true;c.textContent=t('zn')[s];c.setAttribute('aria-label',t('zero')+' : '+t('zn')[s]+' ('+t('str')[s]+')')}else c.onclick=()=>tap(s,f,c);b.appendChild(c)}});
 p1.querySelector('#fqSkip').onclick=()=>{streak=0;newQ();redraw()};
 p1.querySelector('#fqFs').onclick=()=>setFull(true);p1.querySelector('#fqExit').onclick=()=>setFull(false);
 p1.classList.toggle('fq-full',full);
@@ -855,6 +855,13 @@ renderLanding();
 </script>
 <!--gate:end-->
 
+<style id="fq-zero-css">
+.fq-c.fq-zero{background:#2b323d;color:#d5deea;font-weight:700;font-size:.8rem;cursor:default;opacity:1}
+.fq-c.fq-zero::before{display:none}
+.fq-nums .fq-zl{font-size:.6rem;line-height:1.1;color:#9fb6cc;padding:0 1px}
+.panel.fq-full .fq-c.fq-zero{font-size:clamp(.85rem,3vh,1.4rem)}
+.panel.fq-full .fq-nums .fq-zl{font-size:clamp(.6rem,1.8vh,.85rem)}
+</style>
 <style id="fq-full-css">
 .fq-fs{float:right;margin:0 0 6px 8px}.fq-exit,.fq-rot{display:none}
 body.fq-lock{overflow:hidden}
@@ -925,8 +932,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V45'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V45'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V46'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V46'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
