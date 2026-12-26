@@ -105,7 +105,7 @@ select:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 <div id="resourceDetail" class="panel hidden" style="margin-top:16px"></div>
 <div class="panel" style="margin-top:16px"><h3 id="courseDocsTitle">Documents de cours</h3><p class="muted" id="courseDocsText">Les PDF sont accessibles depuis chaque leçon du catalogue. Sélectionne une leçon pour ouvrir sa fiche.</p><button class="action" id="firstPdf">Ouvrir la fiche de la leçon 1</button></div></section>
 <div class="foot" id="footerText">48 cours, fiches PDF, quiz, coach pédagogique local et progression sauvegardée sur cet appareil ou synchronisée avec un compte.</div>
-<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V59</div>
+<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V60</div>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="pricing-config.js"></script>
 <script>
@@ -653,7 +653,7 @@ function analyse(b,sr,tf){const o=ndf(b,sr);if(!o.n)return{f:-1,rms:o.rms,n:null
 const g=general(o,sr);let f=g.f;
 return{f,rms:o.rms,n:g.gmin}}
 
-window.__yin=function(b,sr){return analyse(b,sr).f};
+window.__yin=function(b,sr){return analyse(b,sr).f};window.__analyse=analyse;
 const $=id=>document.getElementById(id);
 function msg(s,c){const e=$('nxMsg');if(e){e.textContent=s;e.style.color=c||''}}
 function where(){return t('str')+' '+t('s')[q.s]+', '+(q.f===0?t('open'):t('fret')+' '+q.f+' · '+t('finger')+' '+q.f+' ('+t('fg')[q.f]+')')}
@@ -804,8 +804,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopV()})})
 <script id="song-player">
 (function(){
 const L=()=>typeof language!=='undefined'?language:'fr';
-const TX={fr:{h:'Joue un morceau sur le manche',help:'La case bleue est la note à jouer maintenant. Les cases violettes sont les suivantes. Appuie sur Lecture et joue en même temps sur ta guitare. Pour t’entraîner, ralentis ou répète une seule mesure.',play:'▶ Lecture',pause:'⏸ Pause',restart:'⏮ Début',prev:'◀',next:'▶',tempo:'Tempo',pass:'Passage',all:'Tout le morceau',bar:'Mesure',loop:'Répéter en boucle',sound:'Son',zero:'corde à vide',zn:['Mi','Si','Sol','Ré','La','Mi'],song:'Morceau',note:'Note',of:'sur',done:'Bravo, passage terminé !',lic:'Domaine public',ready:'Appuie sur Lecture pour commencer.',st:'Pas à pas :',mic:'🎤 Le morceau m’attend',fs:'⛶ Plein écran',fsx:'✕ Quitter',rot:'↻ Tourne ton appareil à l’horizontale pour un manche plus grand.',more:'⚙ Réglages et aide',micStop:'⏹ Arrêter l’écoute',listen:'J’écoute… joue la note bleue.',heard:'Entendu',low:'Un peu trop bas.',high:'Un peu trop haut.',deny:'Micro refusé : autorise le micro dans ton navigateur.',micHelp:'Le micro écoute ta guitare. Le son de l’appli est coupé pendant ce temps. Le morceau avance quand tu joues la bonne note.',bravo:'Bien joué !'},
-en:{h:'Play a song on the neck',help:'The blue fret is the note to play right now. Purple frets are coming next. Press Play and play along on your guitar. To practise, slow down or repeat a single bar.',play:'▶ Play',pause:'⏸ Pause',restart:'⏮ Start',prev:'◀',next:'▶',tempo:'Tempo',pass:'Section',all:'Whole song',bar:'Bar',loop:'Repeat in a loop',sound:'Sound',zero:'open string',zn:['E','B','G','D','A','E'],song:'Song',note:'Note',of:'of',done:'Well done, section finished!',lic:'Public domain',ready:'Press Play to start.',st:'Step by step:',mic:'🎤 The song waits for me',fs:'⛶ Full screen',fsx:'✕ Exit',rot:'↻ Turn your device sideways for a bigger neck.',more:'⚙ Settings and help',micStop:'⏹ Stop listening',listen:'Listening… play the blue note.',heard:'Heard',low:'A little flat.',high:'A little sharp.',deny:'Microphone refused: allow the microphone in your browser.',micHelp:'The microphone listens to your guitar. The app sound is muted meanwhile. The song moves on when you play the right note.',bravo:'Well played!'}};
+const TX={fr:{h:'Joue un morceau sur le manche',help:'La case bleue est la note à jouer maintenant. Les cases violettes sont les suivantes. Appuie sur Lecture et joue en même temps sur ta guitare. Pour t’entraîner, ralentis ou répète une seule mesure.',play:'▶ Lecture',pause:'⏸ Pause',restart:'⏮ Début',prev:'◀',next:'▶',tempo:'Tempo',pass:'Passage',all:'Tout le morceau',bar:'Mesure',loop:'Répéter en boucle',sound:'Son',zero:'corde à vide',zn:['Mi','Si','Sol','Ré','La','Mi'],song:'Morceau',note:'Note',of:'sur',done:'Bravo, passage terminé !',lic:'Domaine public',ready:'Appuie sur Lecture pour commencer.',st:'Pas à pas :',mic:'🎤 Le morceau m’attend',fs:'⛶ Plein écran',fsx:'✕ Quitter',rot:'↻ Tourne ton appareil à l’horizontale pour un manche plus grand.',more:'⚙ Réglages et aide',micStop:'⏹ Arrêter l’écoute',listen:'J’écoute… joue la note bleue.',heard:'Entendu',level:'Niveau micro',weak:'Je t’entends très faiblement : rapproche l’appareil de ta guitare ou joue plus fort.',low:'Un peu trop bas.',high:'Un peu trop haut.',deny:'Micro refusé : autorise le micro dans ton navigateur.',micHelp:'Le micro écoute ta guitare. Le son de l’appli est coupé pendant ce temps. Le morceau avance quand tu joues la bonne note.',bravo:'Bien joué !'},
+en:{h:'Play a song on the neck',help:'The blue fret is the note to play right now. Purple frets are coming next. Press Play and play along on your guitar. To practise, slow down or repeat a single bar.',play:'▶ Play',pause:'⏸ Pause',restart:'⏮ Start',prev:'◀',next:'▶',tempo:'Tempo',pass:'Section',all:'Whole song',bar:'Bar',loop:'Repeat in a loop',sound:'Sound',zero:'open string',zn:['E','B','G','D','A','E'],song:'Song',note:'Note',of:'of',done:'Well done, section finished!',lic:'Public domain',ready:'Press Play to start.',st:'Step by step:',mic:'🎤 The song waits for me',fs:'⛶ Full screen',fsx:'✕ Exit',rot:'↻ Turn your device sideways for a bigger neck.',more:'⚙ Settings and help',micStop:'⏹ Stop listening',listen:'Listening… play the blue note.',heard:'Heard',level:'Mic level',weak:'I hear you very faintly: move the device closer to your guitar or play louder.',low:'A little flat.',high:'A little sharp.',deny:'Microphone refused: allow the microphone in your browser.',micHelp:'The microphone listens to your guitar. The app sound is muted meanwhile. The song moves on when you play the right note.',bravo:'Well played!'}};
 const t=k=>(TX[L()]||TX.fr)[k];
 const NF=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'],NE=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const nn=i=>(L()==='en'?NE:NF)[i];
@@ -814,7 +814,7 @@ const OPEN=[64,59,55,50,45,40];
 const SONGS=[{id:'ode',title:{fr:'Ode à la joie',en:'Ode to Joy'},by:'L. van Beethoven (1824)',lic:'pd',bpm:70,bars:[[0,3],[4,7],[8,11],[12,14]],
  notes:[[0,0,1],[0,0,1],[0,1,1],[0,3,1],[0,3,1],[0,1,1],[0,0,1],[1,3,1],[1,1,1],[1,1,1],[1,3,1],[0,0,1],[0,0,1.5],[1,3,.5],[1,3,2]].map(n=>({s:n[0],f:n[1],d:n[2]}))}];
 const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
-let listen=false,stream=null,an=null,src=null,raf=null,ctx=null,buf=null,hist=[],lastT=0,needAtk=false,minR=0,heardPC=-1,si=0,idx=0,playing=false,tm=null,bpm=+ls('ga_song_bpm',0)||SONGS[0].bpm,snd=ls('ga_song_snd','1')!=='0',finished=false,mult=1,sel=-1,loop=false,rng=[0,SONGS[0].notes.length-1];
+let lowN=0,lowAgc=false,sbuf=null,weakN=0,listen=false,stream=null,an=null,src=null,raf=null,ctx=null,buf=null,hist=[],lastT=0,needAtk=false,minR=0,heardPC=-1,si=0,idx=0,playing=false,tm=null,bpm=+ls('ga_song_bpm',0)||SONGS[0].bpm,snd=ls('ga_song_snd','1')!=='0',finished=false,mult=1,sel=-1,loop=false,rng=[0,SONGS[0].notes.length-1];
 const $=id=>document.getElementById(id);
 const song=()=>SONGS[si];
 const pl=()=>window.__pluck||function(){};
@@ -882,18 +882,24 @@ async function startMic(){pause();window.__spStarting=1;try{window.__stopTune&&w
 const AC=window.AudioContext||window.webkitAudioContext;ctx=window.__ac?window.__ac():new AC();try{await ctx.resume()}catch(e){}
 try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){stream=null;setMsg(t('deny'));return}
 try{if(ctx.state!=='running')await ctx.resume()}catch(e){}
-an=ctx.createAnalyser();an.fftSize=8192;buf=new Float32Array(an.fftSize);src=ctx.createMediaStreamSource(stream);src.connect(an);
+an=ctx.createAnalyser();an.fftSize=8192;buf=new Float32Array(an.fftSize);sbuf=new Float32Array(an.fftSize);lowN=0;lowAgc=false;weakN=0;src=ctx.createMediaStreamSource(stream);src.connect(an);
 listen=true;hist=[];needAtk=false;finished=false;if(idx<rng[0]||idx>rng[1])idx=rng[0];show();setBtn();setMsg(t('listen'));raf=requestAnimationFrame(micLoop)}
+async function reopenAGC(){try{const s2=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});if(!listen){s2.getTracks().forEach(x=>x.stop());return}try{src&&src.disconnect()}catch(e){}try{stream&&stream.getTracks().forEach(x=>x.stop())}catch(e){}stream=s2;src=ctx.createMediaStreamSource(stream);src.connect(an)}catch(e){}}
 function stopMic(){const was=listen;listen=false;if(raf)cancelAnimationFrame(raf);raf=null;try{src&&src.disconnect()}catch(e){}src=null;an=null;try{stream&&stream.getTracks().forEach(x=>x.stop())}catch(e){}stream=null;setBtn();const h=$('spHeard');if(h)h.textContent='';if(was)setMsg('')}
 function micLoop(){if(!listen||!an)return;raf=requestAnimationFrame(micLoop);const now=performance.now();if(now-lastT<50)return;lastT=now;
 an.getFloatTimeDomainData(buf);let e=0;for(let i=0;i<buf.length;i++)e+=buf[i]*buf[i];const rms=Math.sqrt(e/buf.length);
-const f=window.__yin?window.__yin(buf,ctx.sampleRate):-1,ns=song().notes,cur=ns[idx],target=(OPEN[cur.s]+cur.f)%12,hd=$('spHeard');
+let ab=buf;if(rms>.00012&&rms<.02){const g=Math.min(40,.02/rms);for(let i=0;i<buf.length;i++)sbuf[i]=buf[i]*g;ab=sbuf}
+const A=rms>.00012?(window.__analyse?window.__analyse(ab,ctx.sampleRate):{f:window.__yin?window.__yin(ab,ctx.sampleRate):-1,n:0}):{f:-1,n:null},f=(A.f>0&&(A.n==null||A.n<.4))?A.f:-1,ns=song().notes,cur=ns[idx],target=(OPEN[cur.s]+cur.f)%12,hd=$('spHeard');
+const lv=Math.round(Math.max(0,Math.min(1,(Math.log10(Math.max(rms,1e-5))+4)/2.5))*5),meter='▮'.repeat(lv)+'▯'.repeat(5-lv);
+window.__mdbg={rms,f:A.f,n:A.n,idx,target};
 let match=false,cents=0;
-if(f>0){const m=12*Math.log2(f/440)+69,r=Math.round(m);cents=Math.round((m-r)*100);match=((r%12)+12)%12===target&&Math.abs(cents)<=35;if(hd)hd.textContent=t('heard')+' : '+nn(((r%12)+12)%12)}else if(hd)hd.textContent='';
-if(needAtk){minR=Math.min(minR,rms);if(rms>minR*1.6+.003){needAtk=false;hist=[]}else{hist=[];return}}
-hist.push(match?1:0);if(hist.length>10)hist.shift();
-if(match)setMsg(Math.abs(cents)<=10?t('bravo'):cents<0?t('low'):t('high'));else setMsg(t('listen'));
-if(match&&hist.length>=6&&hist.reduce((x,y)=>x+y,0)>=6){hit();const prevPC=target;
+if(rms<.0008)lowN++;else lowN=0;if(lowN>=40&&!lowAgc){lowAgc=true;lowN=0;reopenAGC()}
+if(rms<.002)weakN++;else weakN=0;
+if(f>0){const m=12*Math.log2(f/440)+69,r=Math.round(m);cents=Math.round((m-r)*100);match=((r%12)+12)%12===target&&Math.abs(cents)<=35;if(hd)hd.textContent=t('level')+' '+meter+' · '+t('heard')+' : '+nn(((r%12)+12)%12)}else if(hd)hd.textContent=t('level')+' '+meter;
+if(needAtk){minR=Math.min(minR,rms);if(rms>minR*1.5+.00015){needAtk=false;hist=[]}else{hist=[];return}}
+hist.push(match?1:0);if(hist.length>8)hist.shift();
+if(match)setMsg(Math.abs(cents)<=10?t('bravo'):cents<0?t('low'):t('high'));else setMsg(weakN>=60?t('weak'):t('listen'));
+if(match&&hist.length>=5&&hist.reduce((x,y)=>x+y,0)>=4){hit();const prevPC=target;
  if(idx>=rng[1]){if(loop){idx=rng[0]}else{stopMic();finished=true;idx=rng[0];show();setMsg(t('done'));return}}else idx++;
  const nx=ns[idx];needAtk=((OPEN[nx.s]+nx.f)%12)===prevPC;minR=rms;show();setMsg(t('listen'))}}
 function tick(){if(!playing)return;const ns=song().notes,n=ns[idx];show(true);const beat=60000/(bpm*mult),last=idx>=rng[1];
@@ -1145,8 +1151,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V59'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V59'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V60'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V60'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
