@@ -620,10 +620,11 @@ g+='<line x1="'+X0+'" y1="'+(Y0-10)+'" x2="'+X0+'" y2="'+(Y0+DY*5+10)+'" stroke=
 for(let r=0;r<6;r++){const y=Y0+DY*r;g+='<line x1="'+(X0-8)+'" y1="'+y+'" x2="'+(X0+SP*4)+'" y2="'+y+'" stroke="#d8d2c4" stroke-width="'+(1+r*.45)+'"/>'+lab(r,5-r===q.s)}
 const grp={};list.forEach((n,i)=>{const k=n.s+'-'+n.f;(grp[k]=grp[k]||[]).push(i)});
 const ord=list.map((n,i)=>i).sort((x,y)=>(x===idx&&seq.length>1)-(y===idx&&seq.length>1));
-ord.forEach(i=>{const n=list[i],cur=seq.length<2||i===idx,dn=seq.length>1&&i<idx,j=grp[n.s+'-'+n.f].indexOf(i),bx=n.f===0?46:X0+SP*(n.f-.5),cx=bx+j*17,cy=Y0+DY*(5-n.s);
+const bd=[];ord.forEach(i=>{const n=list[i],cur=seq.length<2||i===idx,dn=seq.length>1&&i<idx,j=grp[n.s+'-'+n.f].indexOf(i),bx=n.f===0?46:X0+SP*(n.f-.5),cx=bx+j*17,cy=Y0+DY*(5-n.s);
 const fill=cur?'#22d3ee':dn?'#14532d':'#0b1b30',st=cur?'#ffffff':dn?'#4ade80':'#5d7e9c',tc=cur?'#04202b':dn?'#bbf7d0':'#9fb6cc';
 g+='<circle class="'+(cur&&seq.length>1?'nx-pulse':'')+'" cx="'+cx+'" cy="'+cy+'" r="11.5" fill="'+fill+'" stroke="'+st+'" stroke-width="'+(cur?2.5:1.5)+'"/><text x="'+cx+'" y="'+(cy+3.5)+'" font-size="'+(nn(n.m).length>2?9:11)+'" font-weight="700" text-anchor="middle" fill="'+tc+'">'+nn(n.m)+'</text>';
-const bdx=j?10:-10;if(seq.length>1)g+='<circle cx="'+(cx+bdx)+'" cy="'+(cy-10)+'" r="6.5" fill="#f5c542" stroke="#7a5c00" stroke-width="1"/><text x="'+(cx+bdx)+'" y="'+(cy-7)+'" font-size="9" font-weight="700" text-anchor="middle" fill="#3b2a00">'+(i+1)+'</text>'});
+bd.push([i,cx,cy,j]);});
+bd.forEach(([i,cx,cy,j])=>{if(seq.length<2)return;const bdx=j?10:-10;g+='<circle cx="'+(cx+bdx)+'" cy="'+(cy-10)+'" r="6.5" fill="#f5c542" stroke="#7a5c00" stroke-width="1"/><text x="'+(cx+bdx)+'" y="'+(cy-7)+'" font-size="9" font-weight="700" text-anchor="middle" fill="#3b2a00">'+(i+1)+'</text>'});
 const capL=q.f===0?t('openCap'):t('fret')+' '+q.f+' · '+t('finger')+' '+q.f+' ('+t('fg')[q.f]+')';
 eL.innerHTML='<div class="nx-h">✋ '+t('hl')+'</div><svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+capL+'">'+g+'</svg><p class="nx-cap">'+capL+'</p>';
 let h='<rect x="0" y="6" width="'+W+'" height="'+(DY*5+28)+'" rx="12" fill="#161f2e" stroke="#2c3b52"/>';
