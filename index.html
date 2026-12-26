@@ -105,7 +105,7 @@ select:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 <div id="resourceDetail" class="panel hidden" style="margin-top:16px"></div>
 <div class="panel" style="margin-top:16px"><h3 id="courseDocsTitle">Documents de cours</h3><p class="muted" id="courseDocsText">Les PDF sont accessibles depuis chaque leçon du catalogue. Sélectionne une leçon pour ouvrir sa fiche.</p><button class="action" id="firstPdf">Ouvrir la fiche de la leçon 1</button></div></section>
 <div class="foot" id="footerText">48 cours, fiches PDF, quiz, coach pédagogique local et progression sauvegardée sur cet appareil ou synchronisée avec un compte.</div>
-<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V65</div>
+<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V66</div>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="pricing-config.js"></script>
 <script>
@@ -957,6 +957,92 @@ window.__spState=()=>({idx,listen,playing,bpm,mult,sel,loop,rng:rng.slice(),N:ma
 })();
 </script>
 
+<script id="rhythm">
+(function(){
+const L=()=>typeof language!=='undefined'?language:'fr';
+const TX={fr:{h:'Joue en rythme',help:'Écoute le clic. Après 4 temps d’attente, joue une note ou un accord sur chaque clic pendant 4 mesures. Le micro mesure si tu es pile, en avance ou en retard.',tip:'Conseil : mets un casque, pour que le micro n’entende pas le clic. Ne joue pas pendant les 4 premiers temps.',go:'▶ Démarrer',stop:'⏹ Arrêter',tempo:'Tempo',click:'Clic audible',deny:'Micro refusé : autorise-le dans les réglages du navigateur.',wait:'Écoute… ne joue pas encore.',now:'À toi : joue sur chaque clic !',cnt:'Attente',score:'Mesures',perfect:'Pile',near:'À peine décalé',far:'Décalé',miss:'Manqué',early:'en avance',late:'en retard',avg:'En moyenne tu es',avg0:'En moyenne : pile sur le temps',reg:'Régularité',few:'Je n’ai pas bien entendu tes notes ({n} sur {m}). Joue plus fort ou rapproche la guitare du micro, et mets un casque pour que le micro n’entende pas le clic.',great:'Très bien, tu es en rythme !',ok:'Pas mal, continue !',work:'Continue à t’entraîner, essaie un tempo plus lent.',shift:'Tu es régulier mais décalé de {ms} ms. Si tu sentais être en rythme, c’est peut-être le décalage de ton appareil : appuie sur « Recaler ».',recal:'Recaler',reset:'Remettre à zéro',off:'Décalage appareil',ms:'ms',again:'Recommence quand tu veux.',of:'sur'},
+en:{h:'Play in time',help:'Listen to the click. After 4 waiting beats, play a note or a chord on every click for 4 bars. The microphone measures whether you are on the beat, early or late.',tip:'Tip: wear headphones so the microphone does not hear the click. Do not play during the first 4 beats.',go:'▶ Start',stop:'⏹ Stop',tempo:'Tempo',click:'Audible click',deny:'Microphone blocked: allow it in your browser settings.',wait:'Listen… do not play yet.',now:'Your turn: play on every click!',cnt:'Wait',score:'Bars',perfect:'On the beat',near:'Slightly off',far:'Off',miss:'Missed',early:'early',late:'late',avg:'On average you are',avg0:'On average: right on the beat',reg:'Steadiness',few:'I could not hear your notes well ({n} of {m}). Play louder or move the guitar closer to the microphone, and wear headphones so the microphone does not hear the click.',great:'Very good, you are in time!',ok:'Not bad, keep going!',work:'Keep practising, try a slower tempo.',shift:'You are steady but off by {ms} ms. If you felt in time, it may be your device’s delay: press “Re-align”.',recal:'Re-align',reset:'Reset',off:'Device offset',ms:'ms',again:'Start again whenever you like.',of:'of'}};
+const t=k=>(TX[L()]||TX.fr)[k];
+const $=id=>document.getElementById(id);
+const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const BEATS=16,COUNT=4;
+let bpm=+ls('ga_rh_bpm',0)||70,snd=ls('ga_rh_snd','1')!=='0',corr=+ls('ga_rh_off',0)||0,run=null,last=null;
+
+/* Détecteur d'attaques : reçoit (temps, rms) par petits blocs et renvoie l'instant d'une attaque */
+function Onset(){this.q=[];this.lastT=-9;this.thr=.01}
+Onset.prototype.push=function(tm,r){const q=this.q;q.push([tm,r]);if(q.length>16)q.shift();const n=q.length;if(n<8)return null;
+let mn=1;for(let i=0;i<n-3;i++)if(q[i][1]<mn)mn=q[i][1];
+if(r>this.thr&&r>2.5*mn+.0015&&tm-this.lastT>.15){let j=n-1;const lim=Math.max(1.5*mn+.0005,this.thr*.3);while(j>0&&n-1-j<4&&q[j-1][1]>lim)j--;this.lastT=tm;return q[j][0]}
+return null};
+
+/* Comparaison des attaques avec les temps du métronome */
+function evaluate(onsets,times,bd,corrMs){const win=Math.min(.45*bd,.35),used=new Set(),res=[];
+times.forEach(T=>{let bi=-1,bd2=9;onsets.forEach((o,i)=>{if(used.has(i))return;const d=Math.abs(o-T-corrMs/1000);if(d<=win&&d<bd2){bd2=d;bi=i}});
+if(bi<0)res.push(null);else{used.add(bi);res.push((onsets[bi]-T)*1000-corrMs)}});
+const ok=res.filter(x=>x!==null),n=ok.length,mean=n?ok.reduce((a,b)=>a+b,0)/n:0,sd=n>1?Math.sqrt(ok.reduce((a,b)=>a+(b-mean)*(b-mean),0)/(n-1)):0;
+return {res,n,mean,sd,perfect:ok.filter(x=>Math.abs(x)<=50).length,near:ok.filter(x=>Math.abs(x)>50&&Math.abs(x)<=100).length,far:ok.filter(x=>Math.abs(x)>100).length,miss:res.length-n}}
+
+const css=document.createElement('style');css.textContent='#rhPanel{order:-1}.rh-dots{display:flex;gap:6px;flex-wrap:wrap;margin:.7rem 0 .2rem;align-items:flex-start}.rh-dots i{display:block;width:22px;height:22px;border-radius:50%;border:2px solid #31506b;background:transparent;position:relative}.rh-dots i.cnt{border-style:dashed}.rh-dots i.on{background:#00d1ff;border-color:#00d1ff;transform:scale(1.2)}.rh-dots i.cnt.on{background:#8a9bb0;border-color:#8a9bb0}.rh-dots i.g{background:#2ecc71;border-color:#2ecc71}.rh-dots i.y{background:#f1c40f;border-color:#f1c40f}.rh-dots i.o{background:#ff8a3d;border-color:#ff8a3d}.rh-dots i.x{background:transparent;border-color:#5c6b7b}.rh-dots i.x::after{content:"×";position:absolute;inset:0;text-align:center;line-height:18px;color:#8a9bb0;font-size:.9rem}.rh-big{font-size:2.4rem;font-weight:800;min-height:2.8rem}.rh-res p{margin:.25rem 0}.rh-lg{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem;margin:.3rem 0}.rh-lg b{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px}@media(max-width:560px){.rh-dots i{width:17px;height:17px}.rh-dots{gap:4px}}';document.head.appendChild(css);
+
+function build(){const grid=document.querySelector('#toolsView .tl-grid');if(!grid||$('rhPanel'))return;
+const p=document.createElement('div');p.className='panel';p.id='rhPanel';p.dataset.keep='1';p.style.gridColumn='1/-1';
+p.innerHTML=`<h3>${t('h')}</h3><p class="tl-help">${t('help')}</p><p class="tl-muted">${t('tip')}</p>
+<div class="rh-big" id="rhBig">&nbsp;</div><div class="rh-dots" id="rhDots">${'<i class="cnt"></i>'.repeat(COUNT)}${'<i></i>'.repeat(BEATS)}</div>
+<div class="tl-row"><button class="tl-btn" id="rhGo" type="button">${t('go')}</button><label class="tl-muted">${t('tempo')} <input type="range" class="tl-r" id="rhBpm" min="40" max="120" value="${bpm}"> <b id="rhBpmV">${bpm}</b> BPM</label><label class="tl-muted"><input type="checkbox" id="rhSnd"${snd?' checked':''}> ${t('click')}</label></div>
+<p class="tl-muted" id="rhMsg"></p><div class="rh-res" id="rhRes"></div><div class="tl-row tl-muted" id="rhOff"></div>`;
+const sp=$('spPanel')||$('nxPanel');if(sp)sp.after(p);else grid.appendChild(p);
+$('rhGo').onclick=()=>run?stopRun(true):startRun();
+$('rhBpm').oninput=e=>{bpm=+e.target.value;$('rhBpmV').textContent=bpm;sv('ga_rh_bpm',bpm)};
+$('rhSnd').onchange=e=>{snd=e.target.checked;sv('ga_rh_snd',snd?'1':'0')};
+offUI();if(last)showResult(last)}
+function offUI(){const e=$('rhOff');if(!e)return;if(!corr){e.innerHTML='';return}e.innerHTML=`${t('off')} : <b>${corr>0?'+':''}${Math.round(corr)} ${t('ms')}</b> <button class="tl-btn" id="rhZero" type="button">${t('reset')}</button>`;$('rhZero').onclick=()=>{corr=0;sv('ga_rh_off',0);offUI();msg('')}}
+function msg(m){const e=$('rhMsg');if(e)e.textContent=m}
+function dots(){return [...document.querySelectorAll('#rhDots i')]}
+
+/* clic : son WebAudio ; sur iPhone en mode silencieux, une boucle audio muette garde le son actif */
+let keep=null;
+function unlockIOS(){try{if(!keep){const n=44,b=new Uint8Array(44+n*2);const w=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)};const u32=(o,v)=>{b[o]=v&255;b[o+1]=v>>8&255;b[o+2]=v>>16&255;b[o+3]=v>>24&255};w(0,'RIFF');u32(4,36+n*2);w(8,'WAVEfmt ');u32(16,16);b[20]=1;b[22]=1;u32(24,8000);u32(28,16000);b[32]=2;b[34]=16;w(36,'data');u32(40,n*2);
+keep=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));keep.loop=true;keep.setAttribute('playsinline','');}keep.play().catch(()=>{})}catch(e){}}
+function clickAt(c,time,acc){const o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1500:1000;g.gain.setValueAtTime(.0001,time);g.gain.linearRampToValueAtTime(.45,time+.002);g.gain.exponentialRampToValueAtTime(.001,time+.05);o.connect(g).connect(c.destination);o.start(time);o.stop(time+.06)}
+
+const WK='class P extends AudioWorkletProcessor{constructor(){super();this.s=0;this.n=0;this.t0=0}process(i){const c=i[0]&&i[0][0];if(!c)return true;if(this.n===0)this.t0=currentTime;for(let k=0;k<c.length;k++)this.s+=c[k]*c[k];this.n+=c.length;if(this.n>=256){this.port.postMessage([this.t0,Math.sqrt(this.s/this.n)]);this.s=0;this.n=0}return true}}registerProcessor("rh-rms",P)';
+async function startRun(){window.__rhStarting=1;try{window.__stopTune&&window.__stopTune();window.__stopNote&&window.__stopNote()}catch(e){}window.__rhStarting=0;
+const AC=window.AudioContext||window.webkitAudioContext,c=window.__ac?window.__ac():new AC();unlockIOS();try{await c.resume()}catch(e){}
+let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){msg(t('deny'));return}
+try{if(c.state!=='running')await c.resume()}catch(e){}
+const bd=60/bpm,r={c,stream,bd,onsets:[],on:new Onset(),peak:0,all:0,nextK:0,timers:[],t0:c.currentTime+.6,src:null,node:null,mute:null,done:false};
+r.src=c.createMediaStreamSource(stream);r.mute=c.createGain();r.mute.gain.value=0;r.mute.connect(c.destination);
+const feed=(tm,rms)=>{if(r.done)return;r.cnt=(r.cnt||0)+1;if(rms>r.all)r.all=rms;if(tm<r.t0+COUNT*bd-.05){if(tm>r.t0-.3&&rms>r.peak)r.peak=rms;r.on.thr=Math.min(.2,Math.max(.006,r.peak*2.2));return}
+const o=r.on.push(tm,rms);if(o!==null)r.onsets.push(o)};
+r.feed=feed;
+try{if(!c.audioWorklet)throw 0;const url=URL.createObjectURL(new Blob([WK],{type:'application/javascript'}));await c.audioWorklet.addModule(url);r.node=new AudioWorkletNode(c,'rh-rms');r.node.port.onmessage=e=>feed(e.data[0],e.data[1]);r.src.connect(r.node);r.node.connect(r.mute);r.mode='worklet'}
+catch(e){r.mode='script';const bs=512,sp=c.createScriptProcessor(bs,1,1);sp.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0),t0=c.currentTime-bs/c.sampleRate;for(let k=0;k+128<=d.length;k+=128){let s=0;for(let i=k;i<k+128;i++)s+=d[i]*d[i];feed(t0+k/c.sampleRate,Math.sqrt(s/128))}};r.src.connect(sp);sp.connect(r.mute);r.node=sp}
+run=r;last=null;$('rhRes').innerHTML='';msg(t('wait'));$('rhGo').textContent=t('stop');dots().forEach((d,i)=>{d.className=i<COUNT?'cnt':''});
+r.timer=setInterval(sched,25);sched()}
+function sched(){const r=run;if(!r)return;const c=r.c;while(r.nextK<COUNT+BEATS&&r.t0+r.nextK*r.bd<c.currentTime+.15){const k=r.nextK,T=r.t0+k*r.bd;if(snd)clickAt(c,T,k%4===0);
+r.timers.push(setTimeout(()=>{if(run!==r)return;const ds=dots();ds.forEach((d,i)=>d.classList.toggle('on',i===k));const big=$('rhBig');if(big)big.textContent=k<COUNT?String(k+1):'♪';if(k===COUNT)msg(t('now'))},Math.max(0,(T-c.currentTime)*1000)));r.nextK++}
+if(r.nextK>=COUNT+BEATS&&!r.fin){r.fin=1;r.timers.push(setTimeout(()=>{if(run===r)finish()},Math.max(0,(r.t0+(COUNT+BEATS)*r.bd-c.currentTime)*1000)+450))}}
+function cleanup(){const r=run;if(!r)return;r.done=true;clearInterval(r.timer);r.timers.forEach(clearTimeout);try{r.src.disconnect()}catch(e){}try{r.node.disconnect()}catch(e){}try{r.node.port&&(r.node.port.onmessage=null);r.node.onaudioprocess=null}catch(e){}try{r.stream.getTracks().forEach(x=>x.stop())}catch(e){}try{r.mute.disconnect()}catch(e){}run=null;try{keep&&keep.pause()}catch(e){}const g=$('rhGo');if(g)g.textContent=t('go');const big=$('rhBig');if(big)big.innerHTML='&nbsp;';dots().forEach(d=>d.classList.remove('on'))}
+function stopRun(manual){cleanup();if(manual){msg('');dots().forEach((d,i)=>{d.className=i<COUNT?'cnt':''})}}
+function finish(){const r=run;if(!r)return;const times=[];for(let k=COUNT;k<COUNT+BEATS;k++)times.push(r.t0+k*r.bd);const ev=evaluate(r.onsets,times,r.bd,corr);ev.peak=r.all;ev.bd=r.bd;cleanup();last=ev;showResult(ev)}
+function showResult(ev){const ds=dots();ev.res.forEach((x,i)=>{const d=ds[COUNT+i];if(!d)return;d.className=x===null?'x':Math.abs(x)<=50?'g':Math.abs(x)<=100?'y':'o';d.title=x===null?t('miss'):(x>0?'+':'')+Math.round(x)+' '+t('ms')});
+for(let i=0;i<COUNT;i++)if(ds[i])ds[i].className='cnt';
+let m;if(ev.n<8)m=t('few').replace('{n}',ev.n).replace('{m}',BEATS);
+else{const a=Math.round(Math.abs(ev.mean)),dir=ev.mean>0?t('late'):t('early');
+m=`<p><b>${ev.perfect}</b> ${t('of')} ${BEATS} : ${t('perfect').toLowerCase()} · ${ev.near} ${t('near').toLowerCase()} · ${ev.far} ${t('far').toLowerCase()} · ${ev.miss} ${t('miss').toLowerCase()}</p>
+<p>${a<8?'<b>'+t('avg0')+'</b>':t('avg')+' <b>'+a+' '+t('ms')+' '+dir+'</b>'} · ${t('reg')} ±${Math.round(ev.sd)} ${t('ms')}</p>${Math.abs(ev.mean)>35&&ev.sd<40?'':`<p>${ev.perfect>=12?t('great'):ev.perfect>=7?t('ok'):t('work')}</p>`}`;
+if(Math.abs(ev.mean)>35&&ev.sd<40)m+=`<p class="tl-muted">${t('shift').replace('{ms}',Math.round(Math.abs(ev.mean)))} <button class="tl-btn" id="rhRecal" type="button">${t('recal')}</button></p>`}
+const R=$('rhRes');if(!R)return;R.innerHTML=ev.n<8?`<p>${m}</p>`:m;const b=$('rhRecal');if(b)b.onclick=()=>{corr=Math.round(corr+ev.mean);sv('ga_rh_off',corr);offUI();b.remove()};
+msg(t('again'))}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)stopRun(true)});
+document.addEventListener('click',e=>{if(run&&e.target.closest&&e.target.closest('.nav'))stopRun(true)},true);
+for(const k of ['__stopTune','__stopNote']){const o=window[k];window[k]=function(){try{o&&o.apply(this,arguments)}catch(e){}if(run&&!window.__rhStarting)stopRun(true)}}
+const _r=renderAll;renderAll=function(){if(run)stopRun(true);const old=$('rhPanel');if(old)old.remove();_r();build()};
+window.__rh={mode:()=>run&&run.mode,cnt:()=>run&&run.cnt,Onset,evaluate,state:()=>({running:!!run,bpm,corr,snd,last}),feed:(tm,r)=>run&&run.feed(tm,r),t0:()=>run&&run.t0,now:()=>run&&run.c.currentTime};
+})();
+</script>
+
 <script id="gate-js">
 (function(){
 const CFG=window.GUITAR_ACADEMY_PRICING||{};
@@ -1194,8 +1280,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V65'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V65'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V66'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V66'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
