@@ -105,7 +105,7 @@ select:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 <div id="resourceDetail" class="panel hidden" style="margin-top:16px"></div>
 <div class="panel" style="margin-top:16px"><h3 id="courseDocsTitle">Documents de cours</h3><p class="muted" id="courseDocsText">Les PDF sont accessibles depuis chaque leçon du catalogue. Sélectionne une leçon pour ouvrir sa fiche.</p><button class="action" id="firstPdf">Ouvrir la fiche de la leçon 1</button></div></section>
 <div class="foot" id="footerText">48 cours, fiches PDF, quiz, coach pédagogique local et progression sauvegardée sur cet appareil ou synchronisée avec un compte.</div>
-<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V61</div>
+<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V62</div>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="pricing-config.js"></script>
 <script>
@@ -799,17 +799,29 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopV()})})
 #spPanel.sp-full .sp-c.cur::after,#spPanel.sp-full .sp-c.n1:not(.cur)::after,#spPanel.sp-full .sp-c.n2:not(.cur):not(.n1)::after{inset:0;margin:auto;width:min(calc(var(--sph)*.86),94%);height:min(calc(var(--sph)*.86),94%)}
 #spPanel.sp-full .sp-c.cur,#spPanel.sp-full .sp-c.n1,#spPanel.sp-full .sp-c.n2{font-size:clamp(.8rem,calc(var(--sph)*.3),1.6rem)}
 #spPanel.sp-full .sp-c.sp-zero{font-size:clamp(.7rem,calc(var(--sph)*.24),1.5rem)}
-@media (orientation:landscape) and (min-height:560px){#spPanel.sp-full{grid-template-columns:minmax(0,1fr) 320px;column-gap:16px;padding:10px 16px;row-gap:8px;--sph:clamp(30px,calc((var(--vh,100vh) - 44px)/6),220px)}
-#spPanel.sp-full .sp-now{font-size:1.9rem!important;padding-right:60px}#spPanel.sp-full .sp-now small{font-size:.85rem!important}
-#spPanel.sp-full #spMsg,#spPanel.sp-full #spHeard{font-size:1rem}
-#spPanel.sp-full .sp-main{gap:8px}#spPanel.sp-full .sp-main .tl-btn{font-size:1.05rem;min-height:50px;border-radius:12px}
-#spPanel.sp-full .sp-exit{top:10px;right:14px;min-height:40px;min-width:40px;font-size:1.1rem}
-#spPanel.sp-full .sp-ctl{gap:8px;margin:6px 0}#spPanel.sp-full .sp-ctl .tl-btn{min-height:44px;font-size:1rem;border-radius:12px}
-#spPanel.sp-full .sp-chips button{min-height:42px;font-size:.95rem;padding:2px 14px;border-radius:12px}
-#spPanel.sp-full .sp-ctl label,#spPanel.sp-full .sp-tempo{font-size:.95rem}
-#spPanel.sp-full .sp-ctl input[type=checkbox]{width:20px;height:20px}
-#spPanel.sp-full .sp-tempo input{width:150px}
-#spPanel.sp-full .sp-nums{font-size:.85rem}#spPanel.sp-full .sp-nums .sp-zl{font-size:.75rem}}
+@media (orientation:landscape) and (min-height:560px){
+#spPanel.sp-full{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto auto auto;column-gap:20px;row-gap:12px;padding:12px 22px;align-content:start;--sph:clamp(40px,calc((var(--vh,100vh) - 304px)/6),130px)}
+#spPanel.sp-full .sp-now{grid-column:1;grid-row:1;padding-right:0;font-size:2rem!important;align-self:center}
+#spPanel.sp-full .sp-now small{display:inline;font-size:.9rem!important;margin-left:8px}
+#spPanel.sp-full #spMsg{grid-column:2;grid-row:1;align-self:center;font-size:1.1rem;min-height:0}
+#spPanel.sp-full #spHeard{grid-column:3;grid-row:1;align-self:center;margin-right:64px;font-size:1rem;min-height:0}
+#spPanel.sp-full .sp-scroll{grid-column:1/-1;grid-row:2}
+#spPanel.sp-full .sp-main{grid-column:1/-1;grid-row:3;flex-direction:row;justify-content:center;gap:16px;margin:0}
+#spPanel.sp-full .sp-main .tl-btn{flex:0 1 320px;font-size:1.15rem;min-height:58px;border-radius:14px;padding:6px 18px}
+#spPanel.sp-full .sp-more{grid-column:1/-1;grid-row:4;display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 26px}
+#spPanel.sp-full .sp-exit{top:12px;right:18px;min-height:44px;min-width:44px;font-size:1.15rem}
+#spPanel.sp-full .sp-ctl{margin:0;gap:10px;flex-wrap:nowrap}
+#spPanel.sp-full .sp-ctl .tl-btn{flex:0 0 auto;min-height:48px;min-width:64px;font-size:1.05rem;border-radius:12px;padding:4px 16px}
+#spPanel.sp-full .sp-t{display:inline}#spPanel.sp-full .sp-exit .sp-t{display:none}
+#spPanel.sp-full .sp-stl{display:inline}
+#spPanel.sp-full .sp-grp{margin:0;flex-wrap:nowrap;overflow:visible;gap:10px}
+#spPanel.sp-full .sp-grp>span{display:inline}
+#spPanel.sp-full .sp-chips{flex-wrap:nowrap}
+#spPanel.sp-full .sp-chips button{min-height:46px;font-size:1rem;padding:2px 16px;border-radius:12px}
+#spPanel.sp-full .sp-ctl label,#spPanel.sp-full .sp-tempo,#spPanel.sp-full .sp-grp>span{font-size:1rem}
+#spPanel.sp-full .sp-ctl input[type=checkbox]{width:22px;height:22px}
+#spPanel.sp-full .sp-tempo input{width:180px}
+#spPanel.sp-full .sp-nums{font-size:.9rem}#spPanel.sp-full .sp-nums .sp-zl{font-size:.8rem}}
 @media (orientation:portrait){#spPanel.sp-full .sp-rot{display:block;margin:0;color:#9fb6cc;font-size:.9rem}#spPanel.sp-full .sp-now{margin-top:34px;padding-right:0}#spPanel.sp-full{--sph:clamp(34px,6vh,64px)}}
 
 .sp-c.hit{background:rgba(33,216,135,.5)}.sp-mic{min-height:48px}.sp-mic.on{background:#21d887;color:#041018}
@@ -1165,8 +1177,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V61'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V61'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V62'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V62'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
