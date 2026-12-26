@@ -105,7 +105,7 @@ select:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 <div id="resourceDetail" class="panel hidden" style="margin-top:16px"></div>
 <div class="panel" style="margin-top:16px"><h3 id="courseDocsTitle">Documents de cours</h3><p class="muted" id="courseDocsText">Les PDF sont accessibles depuis chaque leçon du catalogue. Sélectionne une leçon pour ouvrir sa fiche.</p><button class="action" id="firstPdf">Ouvrir la fiche de la leçon 1</button></div></section>
 <div class="foot" id="footerText">48 cours, fiches PDF, quiz, coach pédagogique local et progression sauvegardée sur cet appareil ou synchronisée avec un compte.</div>
-<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V44</div>
+<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V45</div>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="pricing-config.js"></script>
 <script>
@@ -399,8 +399,8 @@ draw();
 <script>
 (function(){
 const L=()=>typeof language!=='undefined'?language:'fr';
-const T={fr:{quiz:'Trouve la note sur le manche',on:'sur la corde',str:['Mi aigu','Si','Sol','Ré','La','Mi grave'],good:'Bravo !',wrongS:'Pas la bonne corde.',wrong:'Ça, c’est un',skip:'Note suivante',score:'Série',best:'Record',ch:'Accords de base',play:'▶ Écouter',chH:'Touche un accord pour voir où poser les doigts et l’entendre.',leg:'Chiffre = doigt (1 index, 2 majeur, 3 annulaire, 4 auriculaire) · ○ = corde à vide · ✕ = ne pas jouer · Corde grave en bas, comme sur une tablature.',qH:'Case 0 = corde jouée sans doigt. Touche la case où se trouve la note demandée, sur la corde indiquée. La corde du haut est la plus fine.'},
-en:{quiz:'Find the note on the neck',on:'on the',str:['high E','B','G','D','A','low E'],good:'Well done!',wrongS:'Wrong string.',wrong:'That’s a',skip:'Next note',score:'Streak',best:'Best',ch:'Basic chords',play:'▶ Listen',chH:'Tap a chord to see where to put your fingers and hear it.',leg:'Number = finger (1 index, 2 middle, 3 ring, 4 pinky) · ○ = open string · ✕ = don’t play · Low string at the bottom, like in a tab.',qH:'Fret 0 = string played with no finger. Tap the fret where the note is, on the string shown. The top string is the thinnest.'}};
+const T={fr:{quiz:'Trouve la note sur le manche',fs:'⛶ Plein écran',fsx:'✕ Quitter',rot:'↻ Tourne ton appareil à l’horizontale pour un manche plus grand.',on:'sur la corde',str:['Mi aigu','Si','Sol','Ré','La','Mi grave'],good:'Bravo !',wrongS:'Pas la bonne corde.',wrong:'Ça, c’est un',skip:'Note suivante',score:'Série',best:'Record',ch:'Accords de base',play:'▶ Écouter',chH:'Touche un accord pour voir où poser les doigts et l’entendre.',leg:'Chiffre = doigt (1 index, 2 majeur, 3 annulaire, 4 auriculaire) · ○ = corde à vide · ✕ = ne pas jouer · Corde grave en bas, comme sur une tablature.',qH:'Case 0 = corde jouée sans doigt. Touche la case où se trouve la note demandée, sur la corde indiquée. La corde du haut est la plus fine.'},
+en:{quiz:'Find the note on the neck',fs:'⛶ Full screen',fsx:'✕ Exit',rot:'↻ Turn your device sideways for a bigger neck.',on:'on the',str:['high E','B','G','D','A','low E'],good:'Well done!',wrongS:'Wrong string.',wrong:'That’s a',skip:'Next note',score:'Streak',best:'Best',ch:'Basic chords',play:'▶ Listen',chH:'Tap a chord to see where to put your fingers and hear it.',leg:'Number = finger (1 index, 2 middle, 3 ring, 4 pinky) · ○ = open string · ✕ = don’t play · Low string at the bottom, like in a tab.',qH:'Fret 0 = string played with no finger. Tap the fret where the note is, on the string shown. The top string is the thinnest.'}};
 const t=k=>(T[L()]||T.fr)[k];
 const NF=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'],NE=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const nn=i=>(L()==='en'?NE:NF)[i];
@@ -408,7 +408,7 @@ const OPEN=[64,59,55,50,45,40];// corde 1 (Mi aigu) -> 6 (Mi grave)
 let c2;const ac=()=>(c2=c2||new (window.AudioContext||window.webkitAudioContext)(),c2.resume(),c2);
 function pluck(m,d=0){const c=ac(),o=c.createOscillator(),g=c.createGain(),s=c.currentTime+d;o.type='triangle';o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(.25,s);g.gain.exponentialRampToValueAtTime(.001,s+1.5);o.connect(g).connect(c.destination);o.start(s);o.stop(s+1.5)}
 // Quiz du manche
-let q=null,streak=0,best=+(localStorage.getItem('ga_fq_best')||0),chord='C';
+let q=null,streak=0,best=+(localStorage.getItem('ga_fq_best')||0),chord='C',full=false;
 function newQ(){q={s:Math.floor(Math.random()*6),n:Math.floor(Math.random()*12)}}newQ();
 const CH={C:['Do','C',[0,1,0,2,3,-1],[0,1,0,2,3,0]],D:['Ré','D',[2,3,2,0,-1,-1],[2,3,1,0,0,0]],Dm:['Ré m','Dm',[1,3,2,0,-1,-1],[1,3,2,0,0,0]],E:['Mi','E',[0,0,1,2,2,0],[0,0,1,3,2,0]],Em:['Mi m','Em',[0,0,0,2,2,0],[0,0,0,3,2,0]],F:['Fa','F',[1,1,2,3,3,1],[1,1,2,4,3,1]],G:['Sol','G',[3,0,0,0,2,3],[3,0,0,0,1,2]],A:['La','A',[0,2,2,2,0,-1],[0,3,2,1,0,0]],Am:['La m','Am',[0,1,2,2,0,-1],[0,1,3,2,0,0]]};
 function svg(fr,fg){const nm=['Mi','Si','Sol','Ré','La','Mi'];let s='<svg class="ch-svg" viewBox="0 0 330 170" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor">';
@@ -420,17 +420,25 @@ for(let k=1;k<=4;k++)s+=`<text x="${70+(k-.5)*62}" y="158" text-anchor="middle" 
 return s+'</svg>'}
 function add(){const grid=document.querySelector('#toolsView .tl-grid');if(!grid)return;
 const p1=document.createElement('div');p1.className='panel';p1.style.gridColumn='1/-1';
-p1.innerHTML=`<h3>${t('quiz')}</h3><p class="tl-help">${t('qH')}</p><div class="tl-big" style="font-size:2.2rem">${nn(q.n)} <small class="tl-muted" style="font-size:1rem">${t('on')} ${t('str')[q.s]}</small></div>
+p1.innerHTML=`<button class="tl-btn fq-fs" id="fqFs" type="button">${t('fs')}</button><button class="tl-btn fq-exit" id="fqExit" type="button">${t('fsx')}</button><h3>${t('quiz')}</h3><p class="tl-help">${t('qH')}</p><div class="tl-big" style="font-size:2.2rem">${nn(q.n)} <small class="tl-muted" style="font-size:1rem">${t('on')} ${t('str')[q.s]}</small></div>
 <div class="fq-scroll"><div class="fq-board" id="fqB"></div><div class="fq-nums">${[...Array(13)].map((_,i)=>`<span>${i}</span>`).join('')}</div></div>
-<p id="fqMsg" class="tl-muted" aria-live="polite"></p><div class="tl-row"><span>${t('score')} : <b id="fqS">${streak}</b></span><span>${t('best')} : <b id="fqR">${best}</b></span><button class="tl-btn" id="fqSkip">${t('skip')}</button></div>`;
+<p class="fq-rot">${t('rot')}</p><p id="fqMsg" class="tl-muted" aria-live="polite"></p><div class="tl-row"><span>${t('score')} : <b id="fqS">${streak}</b></span><span>${t('best')} : <b id="fqR">${best}</b></span><button class="tl-btn" id="fqSkip">${t('skip')}</button></div>`;
 grid.appendChild(p1);const b=p1.querySelector('#fqB');
 OPEN.forEach((o,s)=>{for(let f=0;f<13;f++){const c=document.createElement('button');c.className='fq-c';c.style.setProperty('--h',(1+s*.5)+'px');c.setAttribute('aria-label',t('str')[s]+' '+f);c.onclick=()=>tap(s,f,c);b.appendChild(c)}});
 p1.querySelector('#fqSkip').onclick=()=>{streak=0;newQ();redraw()};
+p1.querySelector('#fqFs').onclick=()=>setFull(true);p1.querySelector('#fqExit').onclick=()=>setFull(false);
+p1.classList.toggle('fq-full',full);
 const p2=document.createElement('div');p2.className='panel';
 p2.innerHTML=`<h3>${t('ch')}</h3><p class="tl-help">${t('chH')}</p><div class="ch-list">${Object.keys(CH).map(k=>`<button data-k="${k}" class="${k===chord?'on':''}">${L()==='en'?CH[k][1]:CH[k][0]}</button>`).join('')}</div><div id="chD">${svg(CH[chord][2],CH[chord][3])}</div><p class="tl-help">${t('leg')}</p><button class="tl-btn" id="chP">${t('play')}</button>`;
 grid.appendChild(p2);
 p2.querySelectorAll('.ch-list button').forEach(x=>x.onclick=()=>{chord=x.dataset.k;redraw();strum()});
 p2.querySelector('#chP').onclick=strum}
+function setFull(on){full=on;document.body.classList.toggle('fq-lock',on);const p=document.querySelector('#toolsView .tl-grid > .panel .fq-board');const pn=p&&p.closest('.panel');if(pn)pn.classList.toggle('fq-full',on);
+try{if(on){const d=document.documentElement;if(d.requestFullscreen&&!document.fullscreenElement)d.requestFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}
+else{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}}catch(e){}}
+document.addEventListener('fullscreenchange',()=>{if(full&&!document.fullscreenElement)setFull(false)});
+document.addEventListener('keydown',e=>{if(full&&e.key==='Escape')setFull(false)});
+document.addEventListener('click',e=>{if(full&&e.target.closest&&e.target.closest('.nav'))setFull(false)},true);
 function strum(){CH[chord][2].map((f,i)=>[f,i]).reverse().forEach(([f,i],k)=>{if(f>=0)pluck(OPEN[i]+f,k*.045)})}
 function tap(s,f,c){const m=OPEN[s]+f,n=m%12;pluck(m);c.dataset.n=nn(n);const msg=document.getElementById('fqMsg');
 if(s===q.s&&n===q.n){c.classList.add('ok');streak++;if(streak>best){best=streak;try{localStorage.setItem('ga_fq_best',best)}catch(e){}}msg.textContent=t('good');setTimeout(()=>{newQ();redraw()},900)}
@@ -847,6 +855,21 @@ renderLanding();
 </script>
 <!--gate:end-->
 
+<style id="fq-full-css">
+.fq-fs{float:right;margin:0 0 6px 8px}.fq-exit,.fq-rot{display:none}
+body.fq-lock{overflow:hidden}
+.panel.fq-full{position:fixed;inset:0;z-index:200;margin:0;border-radius:0;background:#071322;padding:10px 18px;display:flex;flex-direction:column;justify-content:center;gap:6px;overflow:hidden;--fqh:clamp(30px,calc((100vh - 200px)/6),84px)}
+.panel.fq-full h3,.panel.fq-full .tl-help,.panel.fq-full .tl-row span,.panel.fq-full .fq-fs{display:none}
+.panel.fq-full .fq-exit{display:inline-block;position:absolute;top:10px;right:14px;z-index:2}
+.panel.fq-full .tl-big{font-size:clamp(2rem,9vh,3.4rem)!important;line-height:1.1;padding-right:150px}
+.panel.fq-full .fq-scroll{overflow:visible;margin:4px 0}
+.panel.fq-full .fq-board{min-width:0;width:100%}.panel.fq-full .fq-nums{min-width:0;font-size:.85rem}
+.panel.fq-full .fq-c{height:var(--fqh)}
+.panel.fq-full .fq-c.ok::after,.panel.fq-full .fq-c.ko::after{font-size:clamp(.8rem,2.6vh,1.3rem)}
+.panel.fq-full #fqMsg{font-size:clamp(1.1rem,4vh,1.7rem);min-height:1.4em;margin:2px 0;color:#eaf8ff}
+.panel.fq-full .tl-row{justify-content:flex-start}
+@media (orientation:portrait){.panel.fq-full .tl-big{padding-right:0;margin-top:44px}.panel.fq-full .fq-rot{display:block;margin:0;color:#9fb6cc;font-size:.95rem}.panel.fq-full{--fqh:clamp(34px,6.5vh,70px)}}
+</style>
 <script id="resume">
 (function(){
 const K='ga_last',MAX=30*864e5,VIEWS=['home','catalog','detail','progress','coach','resources','tools'];
@@ -902,8 +925,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V44'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V44'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V45'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V45'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
