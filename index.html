@@ -105,7 +105,7 @@ select:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 <div id="resourceDetail" class="panel hidden" style="margin-top:16px"></div>
 <div class="panel" style="margin-top:16px"><h3 id="courseDocsTitle">Documents de cours</h3><p class="muted" id="courseDocsText">Les PDF sont accessibles depuis chaque leçon du catalogue. Sélectionne une leçon pour ouvrir sa fiche.</p><button class="action" id="firstPdf">Ouvrir la fiche de la leçon 1</button></div></section>
 <div class="foot" id="footerText">48 cours, fiches PDF, quiz, coach pédagogique local et progression sauvegardée sur cet appareil ou synchronisée avec un compte.</div>
-<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V49</div>
+<div class="foot" id="verStamp" style="opacity:.55;margin-top:2px">Version V50</div>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="pricing-config.js"></script>
 <script>
@@ -416,6 +416,7 @@ function noteURL(m){if(wavCache[m])return wavCache[m];const sr=22050,N=Math.floo
 for(let i=0;i<N;i++){const t=i/sr;let x=0;for(let h=0;h<amps.length;h++){const fh=f*(h+1);if(fh>sr/2.2)break;x+=amps[h]*Math.sin(2*Math.PI*fh*t)*Math.exp(-t*(2.2+h*1.6))}x*=Math.min(1,t*400);buf[i]=x;if(Math.abs(x)>mx)mx=Math.abs(x)}
 const pcm=new Int16Array(N);for(let i=0;i<N;i++)pcm[i]=Math.round(buf[i]/(mx||1)*.85*32767);return wavCache[m]=mkWav(pcm,sr)}
 function poolInit(){if(apool)return;silentURL=mkWav(new Int16Array(400),8000);apool=[...Array(8)].map(()=>{const a=new Audio();a.preload='auto';a.setAttribute('playsinline','');a.__s=silentURL;a.src=silentURL;const p=a.play();if(p&&p.then)p.then(()=>{if(a.__s===silentURL)a.pause()}).catch(()=>{});return a})}
+window.__pluck=function(m,d){return pluck(m,d)};
 function pluck(m,d=0){if(!IOS)return pluckWA(m,d);poolInit();const a=apool[api++%apool.length];const go=()=>{try{const u=noteURL(m);a.__s=u;a.src=u;a.currentTime=0;a.volume=1;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}};d>0?setTimeout(go,d*1000):go()}
 // Quiz du manche
 let q=null,streak=0,best=+(localStorage.getItem('ga_fq_best')||0),chord='C',full=false;
@@ -714,6 +715,90 @@ c.textContent=T.listenStop;SS.speak(u)},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopV()})})();
 })();
 </script>
+<style id="sp-css">
+#toolsView .tl-grid #spPanel{order:-1}
+.sp-scroll{overflow-x:auto;border-radius:10px;margin:10px 0}
+.sp-board{position:relative;display:grid;background:#3b2418;padding:4px 0;min-width:300px}
+.sp-c{height:38px;position:relative;border-right:3px solid #c9ccd1;display:grid;place-items:center;font-size:.8rem;font-weight:700;color:#fff;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.sp-c::before{content:"";position:absolute;left:0;right:0;top:50%;height:var(--h);background:#d9d2c4;z-index:0}
+.sp-c.sp-zero{background:#2b323d;color:#d5deea;border-right:6px solid #ede6d6}.sp-c.sp-zero::before{display:none}
+.sp-c.cur,.sp-c.n1,.sp-c.n2{z-index:2}
+.sp-c.cur::after,.sp-c.n1::after,.sp-c.n2::after{content:"";position:absolute;inset:3px;border-radius:99px;z-index:-1}
+.sp-c.cur::after{background:#00cfff;animation:spp .35s ease-out}
+.sp-c.n1:not(.cur)::after{background:#a43cff}.sp-c.n2:not(.cur):not(.n1)::after{background:#a43cff;opacity:.45}.sp-c.cur::before,.sp-c.n1::before,.sp-c.n2::before{display:none}
+.sp-c.cur{color:#041018}
+@keyframes spp{0%{transform:scale(1.35);opacity:.6}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.sp-c.cur::after{animation:none}}
+.sp-c.cur,.sp-c.n1,.sp-c.n2{isolation:isolate}
+.sp-nums{display:grid;font-size:.7rem;text-align:center;color:var(--muted);min-width:300px}.sp-nums .sp-zl{font-size:.6rem;line-height:1.1;color:#9fb6cc}
+.sp-dots{position:absolute;inset:4px 0;display:grid;pointer-events:none}
+.sp-m{position:relative;grid-row:1}
+.sp-m i{position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#e8dcc4;opacity:.5}
+.sp-m.two i:nth-child(1){top:33.333%}.sp-m.two i:nth-child(2){top:66.667%}
+.sp-now{font-size:2.2rem}
+.sp-ctl{align-items:center;gap:10px;flex-wrap:wrap}.sp-ctl .tl-btn{min-height:44px;min-width:44px}.sp-go{min-width:120px}
+.sp-tempo input{width:min(220px,50vw);vertical-align:middle}
+.sp-cred{font-size:.8rem;margin-top:8px}
+</style>
+<script id="song-player">
+(function(){
+const L=()=>typeof language!=='undefined'?language:'fr';
+const TX={fr:{h:'Joue un morceau sur le manche',help:'La case bleue est la note à jouer maintenant. Les cases violettes sont les suivantes. Appuie sur Lecture et joue en même temps sur ta guitare.',play:'▶ Lecture',pause:'⏸ Pause',restart:'⏮ Début',prev:'◀',next:'▶',tempo:'Vitesse',sound:'Son',zero:'corde à vide',zn:['Mi','Si','Sol','Ré','La','Mi'],song:'Morceau',note:'Note',of:'sur',done:'Bravo, morceau terminé !',lic:'Domaine public',credit:'Crédit',ready:'Appuie sur Lecture pour commencer.',st:'Pas à pas :'},
+en:{h:'Play a song on the neck',help:'The blue fret is the note to play right now. Purple frets are coming next. Press Play and play along on your guitar.',play:'▶ Play',pause:'⏸ Pause',restart:'⏮ Start',prev:'◀',next:'▶',tempo:'Speed',sound:'Sound',zero:'open string',zn:['E','B','G','D','A','E'],song:'Song',note:'Note',of:'of',done:'Well done, song finished!',lic:'Public domain',credit:'Credit',ready:'Press Play to start.',st:'Step by step:'}};
+const t=k=>(TX[L()]||TX.fr)[k];
+const NF=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'],NE=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const nn=i=>(L()==='en'?NE:NF)[i];
+const OPEN=[64,59,55,50,45,40];
+// Morceaux : s = corde (0 = Mi aigu ... 5 = Mi grave), f = case (0 = corde à vide), d = durée en temps
+const SONGS=[{id:'ode',title:{fr:'Ode à la joie',en:'Ode to Joy'},by:'L. van Beethoven (1824)',lic:'pd',bpm:70,
+ notes:[[0,0,1],[0,0,1],[0,1,1],[0,3,1],[0,3,1],[0,1,1],[0,0,1],[1,3,1],[1,1,1],[1,1,1],[1,3,1],[0,0,1],[0,0,1.5],[1,3,.5],[1,3,2]].map(n=>({s:n[0],f:n[1],d:n[2]}))}];
+let si=0,idx=0,playing=false,tm=null,bpm=+(localStorage.getItem('ga_song_bpm')||0)||SONGS[0].bpm,snd=localStorage.getItem('ga_song_snd')!=='0',finished=false;
+const $=id=>document.getElementById(id);
+const song=()=>SONGS[si];
+const pl=()=>window.__pluck||function(){};
+function maxFret(){return Math.max(5,...song().notes.map(n=>n.f+1))}
+function build(){const grid=document.querySelector('#toolsView .tl-grid');if(!grid||$('spPanel'))return;
+const N=maxFret(),p=document.createElement('div');p.className='panel';p.id='spPanel';p.dataset.keep='1';p.style.gridColumn='1/-1';p.style.setProperty('--spn',N+1);
+p.innerHTML=`<h3>${t('h')}</h3><p class="tl-help">${t('help')}</p>
+${SONGS.length>1?`<label class="tl-muted">${t('song')} <select id="spSel">${SONGS.map((s,i)=>`<option value="${i}"${i===si?' selected':''}>${s.title[L()]||s.title.fr}</option>`).join('')}</select></label>`:''}
+<div class="tl-big sp-now" id="spNow"></div>
+<div class="sp-scroll"><div class="sp-board" id="spB" style="grid-template-columns:repeat(${N+1},1fr)"></div>
+<div class="sp-nums" style="grid-template-columns:repeat(${N+1},1fr)">${[...Array(N+1)].map((_,i)=>i===0?`<span class="sp-zl">${t('zero')}</span>`:`<span>${i}</span>`).join('')}</div></div>
+<p id="spMsg" class="tl-muted" aria-live="polite"></p>
+<div class="tl-row sp-ctl"><button class="tl-btn sp-go" id="spGo" type="button"></button><button class="tl-btn" id="spRe" type="button">${t('restart')}</button><span class="tl-muted">${t('st')}</span><button class="tl-btn" id="spPv" type="button" aria-label="prev">${t('prev')}</button><button class="tl-btn" id="spNx" type="button" aria-label="next">${t('next')}</button></div>
+<div class="tl-row sp-ctl"><label class="tl-muted sp-tempo">${t('tempo')} <input type="range" class="tl-r" id="spBpm" min="30" max="160" value="${bpm}"> <b id="spBpmV">${bpm}</b> BPM</label><label class="tl-muted"><input type="checkbox" id="spSnd"${snd?' checked':''}> ${t('sound')}</label></div>
+<p class="tl-muted sp-cred" id="spCred"></p>`;
+const k=document.getElementById('nxPanel');if(k)k.after(p);else grid.appendChild(p);
+const b=$('spB');
+for(let s=0;s<6;s++)for(let f=0;f<=N;f++){const c=document.createElement('div');c.className='sp-c'+(f===0?' sp-zero':'');c.dataset.s=s;c.dataset.f=f;c.style.setProperty('--h',(1+s*.5)+'px');c.textContent=f===0?t('zn')[s]:'';c.onclick=()=>{if(snd)pl()(OPEN[s]+f)};b.appendChild(c)}
+const dt=document.createElement('div');dt.className='sp-dots';dt.style.gridTemplateColumns=`repeat(${N+1},1fr)`;[3,5,7,9,12].forEach(f=>{if(f>N)return;const m=document.createElement('span');m.className='sp-m'+(f===12?' two':'');m.style.gridColumn=String(f+1);m.innerHTML=f===12?'<i></i><i></i>':'<i></i>';dt.appendChild(m)});b.appendChild(dt);
+$('spGo').onclick=()=>playing?pause():play();
+$('spRe').onclick=()=>{pause();idx=0;finished=false;show();setMsg(t('ready'))};
+$('spPv').onclick=()=>{pause();finished=false;idx=Math.max(0,idx-1);show(true)};
+$('spNx').onclick=()=>{pause();finished=false;idx=Math.min(song().notes.length-1,idx+1);show(true)};
+$('spBpm').oninput=e=>{bpm=+e.target.value;$('spBpmV').textContent=bpm;try{localStorage.setItem('ga_song_bpm',bpm)}catch(x){}};
+$('spSnd').onchange=e=>{snd=e.target.checked;try{localStorage.setItem('ga_song_snd',snd?'1':'0')}catch(x){}};
+if($('spSel'))$('spSel').onchange=e=>{pause();si=+e.target.value;idx=0;finished=false;const o=$('spPanel');o.remove();build()};
+show();setBtn();setMsg(finished?t('done'):t('ready'));const s=song();$('spCred').textContent=`${s.title[L()]||s.title.fr} · ${s.by} · ${t('lic')}`}
+function setMsg(m){const e=$('spMsg');if(e)e.textContent=m}
+function setBtn(){const g=$('spGo');if(g)g.textContent=playing?t('pause'):t('play')}
+function show(sound){const b=$('spB');if(!b)return;const ns=song().notes;
+b.querySelectorAll('.sp-c').forEach(c=>{c.classList.remove('cur','n1','n2');c.removeAttribute('data-n');if(+c.dataset.f!==0)c.textContent=''; else c.textContent=t('zn')[+c.dataset.s]});
+const cell=(n)=>b.querySelector(`.sp-c[data-s="${n.s}"][data-f="${n.f}"]`);
+void b.offsetWidth;[[2,'n2'],[1,'n1'],[0,'cur']].forEach(([o,cl])=>{const n=ns[idx+o];if(!n)return;const c=cell(n);if(!c)return;c.classList.add(cl);c.textContent=nn((OPEN[n.s]+n.f)%12)});
+const cur=ns[idx];$('spNow').innerHTML=`${nn((OPEN[cur.s]+cur.f)%12)} <small class="tl-muted" style="font-size:1rem">${t('note')} ${idx+1} ${t('of')} ${ns.length}</small>`;
+if(sound&&snd)pl()(OPEN[cur.s]+cur.f)}
+function tick(){if(!playing)return;const ns=song().notes,n=ns[idx];show(true);const ms=n.d*60000/bpm;
+tm=setTimeout(()=>{if(!playing)return;if(idx>=ns.length-1){playing=false;finished=true;idx=0;show();setBtn();setMsg(t('done'));return}idx++;tick()},ms)}
+function play(){if(finished){idx=0;finished=false}playing=true;setBtn();setMsg('');tick()}
+function pause(){playing=false;clearTimeout(tm);setBtn()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause()});
+document.addEventListener('click',e=>{if(playing&&e.target.closest&&e.target.closest('.nav'))pause()},true);
+const _r=renderAll;renderAll=function(){_r();build()};
+window.__spState=()=>({idx,playing,bpm,N:maxFret()});
+})();
+</script>
+
 <script id="gate-js">
 (function(){
 const CFG=window.GUITAR_ACADEMY_PRICING||{};
@@ -951,8 +1036,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V49'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V49'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V50'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V50'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
