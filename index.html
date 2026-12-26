@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guitar Academy</title>
+<title>RIFF OCTAV</title>
 <style>
 :root{--bg:#050b16;--panel:#0c1729;--panel2:#101e35;--line:#1d4264;--cyan:#00cfff;--violet:#a43cff;--txt:#f4f8ff;--muted:#a9bdd3;--green:#21d887}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0%,#201044 0,#071326 42%,#030812 100%);color:var(--txt);font:15px/1.5 Inter,system-ui,sans-serif}
@@ -40,14 +40,17 @@ button{font:inherit}.action{background:linear-gradient(100deg,#00aeea,#762be4);b
 .auth-box input{width:100%;margin:7px 0 12px;padding:12px;border-radius:8px;border:1px solid #34516d;background:#07101f;color:#fff}
 .auth-box button{margin:5px 5px 5px 0}.auth-message{min-height:24px;color:#8fe5ff}
 @media(max-width:700px){header{align-items:flex-start;flex-direction:column}.auth-actions{width:100%}}
+/* V31 : menu et en-tete compacts sur telephone et tablette */
+@media(max-width:900px){aside{align-items:center;overflow-x:auto;overflow-y:hidden;padding:6px 8px;scrollbar-width:none}aside::-webkit-scrollbar{display:none}aside .coach-card{display:none}.nav{flex:0 0 auto;padding:9px 14px;font-size:14px}}
+@media(max-width:700px){header{padding:10px 14px;gap:8px}header>div:nth-child(2){flex-wrap:wrap;gap:6px 12px!important;width:100%}#languageLabel{display:none}#headerProgress{font-size:12px;white-space:nowrap}.auth-actions{width:auto;margin-left:auto}.auth-btn{padding:7px 10px;font-size:13px}}
 </style></head><body class="gated gate-loading">
-<header><div><div class="brand">🎸 GUITAR <b>ACADEMY</b></div><div class="muted" style="font-size:11px">ELECTRIC GUITAR LEARNING · V4 COACH & RESSOURCES</div></div><div style="display:flex;align-items:center;gap:14px"><label for="languageSelect" class="muted" id="languageLabel">Langue</label><select id="languageSelect" aria-label="Language"><option value="fr">Français</option><option value="en">English</option></select>
+<header><div><div class="brand">🎸 RIFF <b>OCTAV</b></div><div class="muted" style="font-size:11px">ELECTRIC GUITAR LEARNING</div></div><div style="display:flex;align-items:center;gap:14px"><label for="languageSelect" class="muted" id="languageLabel">Langue</label><select id="languageSelect" aria-label="Language"><option value="fr">Français</option><option value="en">English</option></select>
 <div class="muted" id="headerProgress">0 / 48 leçons validées</div>
 <div class="auth-actions"><span class="muted" id="authUserLabel"></span>
 <button class="auth-btn" id="authOpenBtn">Connexion / Inscription</button>
 <button class="auth-btn" id="authLogoutBtn" style="display:none">Déconnexion</button></div></div></header>
 <div class="auth-dialog" id="authDialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
- <div class="auth-box"><h2 id="authTitle">Compte Guitar Academy</h2>
+ <div class="auth-box"><h2 id="authTitle">Compte Riff Octav</h2>
  <p class="muted" id="authIntro">Connecte-toi ou crée ton compte pour retrouver ta progression sur tes appareils.</p>
  <div id="authPseudoGroup" style="display:none"><label for="authPseudo">Pseudo</label><input id="authPseudo" type="text" autocomplete="nickname" maxlength="30" placeholder="Choisis ton pseudo"></div>
  <label for="authEmail">Adresse e-mail</label><input id="authEmail" type="email" autocomplete="email" required>
@@ -65,7 +68,7 @@ button{font:inherit}.action{background:linear-gradient(100deg,#00aeea,#762be4);b
 <div class="panel coach-card"><img src="assets/coach.jpg" alt="Le professeur Guitar Coach avec sa guitare"><div class="coach-copy"><h3 style="margin:0;color:#00cfff">Guitar Coach</h3><p class="muted" id="coachCardText">Ton professeur personnel pour progresser.</p><button class="action" id="coachShortcut">Discuter avec le Coach</button></div></div>
 </aside><main>
 <section id="homeView">
-<div class="top"><div><h1><span id="homeWelcome">Bienvenue sur</span> <span>Guitar Academy</span></h1><div class="muted" id="homeSubtitle">Ta méthode progressive pour la guitare électrique.</div></div><button class="action" id="resumeBtn">Reprendre ma leçon</button></div>
+<div class="top"><div><h1><span id="homeWelcome">Bienvenue sur</span> <span>RIFF OCTAV</span></h1><div class="muted" id="homeSubtitle">Ta méthode progressive pour la guitare électrique.</div></div><button class="action" id="resumeBtn">Reprendre ma leçon</button></div>
 <div class="panel hero"><img class="hero-art" src="assets/hero_guitar.jpg" alt="Guitare électrique sunburst en studio"><div><h2 id="heroTitle">Joue. Progresse. Recommence.</h2><p id="heroText">48 leçons organisées en quatre niveaux, avec objectifs, méthodes, exercices et vérifications des acquis.</p><div class="stats"><div class="stat"><strong id="homeCount">0/48</strong><br><small id="homeDoneLabel">Leçons terminées</small></div><div class="stat"><strong id="homeLevelsLabel">4 niveaux</strong><br><small id="homeStructuredLabel">Progression structurée</small></div></div></div><div><div class="muted" id="globalProgressLabel">Progression globale</div><h2 id="homePct">0 %</h2><div class="progress"><i id="homeBar" style="width:0%"></i></div></div></div>
 <h2 id="accessTitle">Accéder aux leçons</h2><div class="levels" id="homeLevels"></div>
 </section>
@@ -234,7 +237,7 @@ function groupHTML(arr){return ['N1','N2','N3','N4'].map(lv=>{let items=arr.filt
 function renderAll(){document.documentElement.lang=language;applyStaticTranslations();document.querySelectorAll('.nav').forEach((b,i)=>b.textContent=['⌂ '+t('home'),'▤ '+t('catalog'),'▥ '+t('progress'),'♧ '+t('coach'),'▱ '+t('resources')][i]);$('#coachShortcut').textContent=t('coachChat');$('#homeLevels').innerHTML=groupHTML(lessons);renderCatalog();renderProgress();document.querySelectorAll('.lesson').forEach(el=>{el.addEventListener('click',()=>openLesson(el.dataset.id));el.addEventListener('keydown',e=>{if(e.key==='Enter')openLesson(el.dataset.id)})});}
 function renderCatalog(){let q=($('#search')?.value||'').toLowerCase(),lv=$('#levelFilter')?.value||'';let filtered=lessons.filter(l=>(!lv||l.level===lv)&&(!q||titleOf(l).toLowerCase().includes(q)||(content(l).objective||'').toLowerCase().includes(q)));$('#catalogLevels').innerHTML=groupHTML(filtered);$('#catalogLevels').querySelectorAll('.lesson').forEach(el=>el.addEventListener('click',()=>openLesson(el.dataset.id)));}
 function renderProgress(){let n=completed.length,p=Math.round(n/48*100);$('#headerProgress').textContent=`${n} / 48 ${t('progressTitle')}`;$('#homeCount').textContent=`${n}/48`;$('#homePct').textContent=p+' %';$('#homeBar').style.width=p+'%';$('#progressCount').textContent=`${n} / 48 ${t('progressTitle')} · ${p}%`;$('#progressBar').style.width=p+'%';$('#progressLevels').innerHTML=['N1','N2','N3','N4'].map(lv=>{let total=lessons.filter(l=>l.level===lv).length,done=lessons.filter(l=>l.level===lv&&completed.includes(l.id)).length;return `<div class="level"><img class="level-art" src="${levelImages[lv]}" alt="${levelNames()[lv]}"><div style="padding:0 13px 12px"><b>${levelNames()[lv]}</b><p>${done} / ${total} ${t('completed')}</p><div class="progress"><i style="width:${total?done/total*100:0}%"></i></div></div></div>`}).join('');}
-function lessonReminderHTML(){return language==='en'?`<section class="panel" role="note" style="margin:14px 0"><h3>An important tip before starting this lesson</h3><p>At the end of this lesson, you can click on <strong>“Mark lesson as complete”</strong>.</p><p>But be careful: only validate this lesson if you have genuinely understood the explanations and have sufficiently mastered the exercises provided.</p><p>This validation requires self-assessment and honesty with yourself.</p><p>If you have not understood something or are still having difficulties, take the time to work through the lesson again before validating it.</p><p><strong>Why is this so important?</strong></p><p>Guitar Academy follows a learning progression: each lesson prepares you for what comes next. Not understanding a fundamental concept can compromise your understanding and success in subsequent lessons.</p><p>So take the time you need. It is better to progress slowly and solidly than quickly without having mastered the basics.</p><p><strong>You are responsible for your own progress. Be demanding of yourself!</strong></p></section>`:`<section class="panel" role="note" style="margin:14px 0"><h3>Un conseil important avant de commencer cette leçon</h3><p>À la fin de cette leçon, tu pourras cliquer sur <strong>« Marquer la leçon comme terminée »</strong>.</p><p>Mais attention : ne valide cette leçon que si tu as réellement compris les explications et que tu maîtrises suffisamment les exercices proposés.</p><p>Cette validation demande de l'autocontrôle et de l'honnêteté envers toi-même.</p><p>Si tu n'as pas compris un point ou si tu rencontres encore des difficultés, prends le temps de retravailler la leçon avant de la valider.</p><p><strong>Pourquoi est-ce si important ?</strong></p><p>Guitar Academy suit une progression pédagogique : chaque leçon prépare les apprentissages suivants. Ne pas comprendre une notion fondamentale peut compromettre la compréhension et la réussite des leçons suivantes.</p><p>Prends donc le temps nécessaire. Il vaut mieux avancer lentement et solidement que rapidement sans avoir acquis les bases.</p><p><strong>C'est toi qui es responsable de ta progression. Sois exigeant avec toi-même !</strong></p></section>`;}
+function lessonReminderHTML(){return language==='en'?`<section class="panel" role="note" style="margin:14px 0"><h3>An important tip before starting this lesson</h3><p>At the end of this lesson, you can click on <strong>“Mark lesson as complete”</strong>.</p><p>But be careful: only validate this lesson if you have genuinely understood the explanations and have sufficiently mastered the exercises provided.</p><p>This validation requires self-assessment and honesty with yourself.</p><p>If you have not understood something or are still having difficulties, take the time to work through the lesson again before validating it.</p><p><strong>Why is this so important?</strong></p><p>Riff Octav follows a learning progression: each lesson prepares you for what comes next. Not understanding a fundamental concept can compromise your understanding and success in subsequent lessons.</p><p>So take the time you need. It is better to progress slowly and solidly than quickly without having mastered the basics.</p><p><strong>You are responsible for your own progress. Be demanding of yourself!</strong></p></section>`:`<section class="panel" role="note" style="margin:14px 0"><h3>Un conseil important avant de commencer cette leçon</h3><p>À la fin de cette leçon, tu pourras cliquer sur <strong>« Marquer la leçon comme terminée »</strong>.</p><p>Mais attention : ne valide cette leçon que si tu as réellement compris les explications et que tu maîtrises suffisamment les exercices proposés.</p><p>Cette validation demande de l'autocontrôle et de l'honnêteté envers toi-même.</p><p>Si tu n'as pas compris un point ou si tu rencontres encore des difficultés, prends le temps de retravailler la leçon avant de la valider.</p><p><strong>Pourquoi est-ce si important ?</strong></p><p>Riff Octav suit une progression pédagogique : chaque leçon prépare les apprentissages suivants. Ne pas comprendre une notion fondamentale peut compromettre la compréhension et la réussite des leçons suivantes.</p><p>Prends donc le temps nécessaire. Il vaut mieux avancer lentement et solidement que rapidement sans avoir acquis les bases.</p><p><strong>C'est toi qui es responsable de ta progression. Sois exigeant avec toi-même !</strong></p></section>`;}
 function openLesson(id){current=lessons.find(l=>l.id===id);if(!current)return;show('detail');let d=content(current);let needsFrenchFallback=language==='en'&&!current.data?.translations?.en;let sections=(d.sections||[]).map(s=>`<h3>${s.title}</h3><p>${s.content}</p>`).join('');let ex=(d.exercises||[]).map((e,i)=>`<div class="exercise"><b>${e.title||'Exercise '+(i+1)}</b><p>${e.instruction}</p></div>`).join('');let quiz=(d.knowledge_check||[]).map((q,i)=>`<div class="quizq"><b>${i+1}. ${q.question}</b><details><summary>${t('answer')}</summary><p>${q.answer}</p></details></div>`).join('');let pdf=current.pdf?`<a class="action" href="${language==='en'&&current.level==='N1'?'lessons/pdf/'+current.id+'_EN.pdf':current.pdf}" target="_blank">${t('openPdf')}</a>`:'';$('#lessonDetail').innerHTML=`<div class="muted">${levelNames()[current.level]} · ${language==='en'?'Lesson':'Leçon'} ${current.order} · ${current.duration?.min||20}–${current.duration?.max||35} min</div><h2>${d.title||current.title}</h2>${needsFrenchFallback?`<p class="muted" role="note">${t('englishUnavailable')}</p>`:''}${language==='en'&&current.level!=='N1'?`<p class="muted" role="note">${t('frenchPdf')}</p>`:''}<img class="lesson-art" src="${levelImages[current.level]}" alt="${levelNames()[current.level]}">${lessonReminderHTML()}<p><b>${t('objective')}:</b> ${d.objective||''}</p><div class="panel" style="margin:12px 0"><b>${t('equipment')}</b><p>${(d.equipment||[]).join(' · ')}</p></div>${sections}<h3>${t('exercises')}</h3>${ex}<h3>${t('quiz')}</h3>${quiz}<h3>${t('criteria')}</h3><ul>${(d.completion_criteria||[]).map(x=>`<li>${x}</li>`).join('')}</ul><div class="controls">${pdf}<button class="action" id="completeBtn">${completed.includes(current.id)?t('validated'):t('markDone')}</button></div>`;$('#completeBtn').addEventListener('click',async()=>{if(completed.includes(current.id))return;completed.push(current.id);save();await persistValidation(current.id);openLesson(current.id);});}
 $('#search').addEventListener('input',renderCatalog);
 $('#languageSelect').addEventListener('change',e=>{language=e.target.value==='en'?'en':'fr';localStorage.setItem('ga_language',language);renderAll();renderCoachConversation();if(current&&document.querySelector('#detailView:not(.hidden)'))openLesson(current.id);const activeResource=document.querySelector('.resource-open.active-resource');if(activeResource)activeResource.click();});$('#levelFilter').addEventListener('change',renderCatalog);
@@ -295,7 +298,7 @@ $('#authOpenBtn').addEventListener('click',()=>{ $('#authPseudoGroup').style.dis
 $('#authClose').addEventListener('click',closeAuth);
 $('#authDialog').addEventListener('click',e=>{if(e.target.id==='authDialog')closeAuth();});
 $('#authSignIn').addEventListener('click',()=>doAuth('signin'));
-$('#authSignUp').addEventListener('click',()=>{ updatePseudoLabels(); $('#authIntro').textContent=language==='en'?'Choose a username to personalize your Guitar Academy account.':'Choisis un pseudo pour personnaliser ton compte Guitar Academy.'; $('#authPseudoGroup').style.display='block'; doAuth('signup'); });
+$('#authSignUp').addEventListener('click',()=>{ updatePseudoLabels(); $('#authIntro').textContent=language==='en'?'Choose a username to personalize your Riff Octav account.':'Choisis un pseudo pour personnaliser ton compte Riff Octav.'; $('#authPseudoGroup').style.display='block'; doAuth('signup'); });
 $('#authSavePseudo').addEventListener('click',()=>doAuth('savePseudo'));
 updatePseudoLabels();
 $('#authReset').addEventListener('click',()=>doAuth('reset'));
@@ -422,7 +425,7 @@ function tap(s,f,c){const m=OPEN[s]+f,n=m%12;pluck(m);c.dataset.n=nn(n);const ms
 if(s===q.s&&n===q.n){c.classList.add('ok');streak++;if(streak>best){best=streak;try{localStorage.setItem('ga_fq_best',best)}catch(e){}}msg.textContent=t('good');setTimeout(()=>{newQ();redraw()},900)}
 else{c.classList.add('ko');streak=0;msg.textContent=s!==q.s?t('wrongS'):t('wrong')+' '+nn(n)+'.'}
 document.getElementById('fqS').textContent=streak;document.getElementById('fqR').textContent=best}
-function redraw(){document.querySelectorAll('#toolsView .tl-grid > .panel').forEach((p,i)=>{if(i>1)p.remove()});add()}
+function redraw(){document.querySelectorAll('#toolsView .tl-grid > .panel').forEach((p,i)=>{if(i>1&&!p.dataset.keep)p.remove()});add()}
 const _ra=renderAll;renderAll=function(){_ra();add()};add();
 })();
 </script>
@@ -511,7 +514,7 @@ body.gate-loading #landing .cta-area{visibility:hidden}
 </style>
 <div id="landing" role="main">
  <div class="wrap">
-  <div class="bar"><div class="brand">🎸 GUITAR <b>ACADEMY</b></div><select id="landLang" aria-label="Language"><option value="fr">Français</option><option value="en">English</option></select></div>
+  <div class="bar"><div class="brand">🎸 RIFF <b>OCTAV</b></div><select id="landLang" aria-label="Language"><option value="fr">Français</option><option value="en">English</option></select></div>
   <div class="hero2">
    <div>
     <h1 id="lTitle"></h1>
@@ -538,6 +541,53 @@ body.gate-loading #landing .cta-area{visibility:hidden}
   <button class="secondary" id="payClose"></button>
  </div>
 </div>
+<script id="note-ex">
+(function(){
+const NFR=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'],NEN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const OPEN=[40,45,50,55,59,64];
+const TX={fr:{h:'Joue cette note',help:'Appuie sur Démarrer, puis joue la note demandée près du micro. L’appli t’écoute et te dit si c’est juste.',start:'Démarrer',stop:'Arrêter',skip:'Autre note',str:'corde',open:'à vide',fret:'case',wait:'Je t’écoute…',deny:'Micro refusé : autorise-le dans les réglages du navigateur.',good:'Bravo, c’est la bonne note !',heard:'J’entends',low:'un peu trop grave',high:'un peu trop aigu',tune:'bien accordé',score:'Série',best:'Record',s:['6 (la plus grave)','5','4','3','2','1 (la plus aiguë)']},
+en:{h:'Play this note',help:'Press Start, then play the requested note near the mic. The app listens and tells you if it is right.',start:'Start',stop:'Stop',skip:'Another note',str:'string',open:'open',fret:'fret',wait:'Listening…',deny:'Mic blocked: allow it in your browser settings.',good:'Well done, that is the right note!',heard:'I hear',low:'a little flat',high:'a little sharp',tune:'in tune',score:'Streak',best:'Best',s:['6 (lowest)','5','4','3','2','1 (highest)']}};
+const lg=()=>(typeof language!=='undefined'&&language==='en')?'en':'fr';
+const t=k=>TX[lg()][k], nn=m=>(lg()==='en'?NEN:NFR)[((m%12)+12)%12];
+let q=null,streak=0,best=+(localStorage.getItem('ga_note_best')||0),stream=null,ctx=null,an=null,buf=null,raf=null,ok=0,done=false;
+function newQ(){let s,f,m;do{s=Math.floor(Math.random()*6);f=Math.floor(Math.random()*4);m=OPEN[s]+f}while(q&&m===q.m);q={s,f,m}}
+newQ();
+function yin(b,sr){const W=b.length>>1,tmax=Math.min(W-1,Math.floor(sr/70)),tmin=Math.floor(sr/700);let rms=0;for(let i=0;i<b.length;i++)rms+=b[i]*b[i];if(Math.sqrt(rms/b.length)<.008)return -1;
+const d=new Float32Array(tmax+1);for(let tau=1;tau<=tmax;tau++){let s=0;for(let i=0;i<W;i++){const x=b[i]-b[i+tau];s+=x*x}d[tau]=s}
+let run=0;const n=new Float32Array(tmax+2);n[0]=1;for(let tau=1;tau<=tmax;tau++){run+=d[tau];n[tau]=d[tau]*tau/(run||1)}
+let tau=-1;for(let k=tmin;k<=tmax;k++){if(n[k]<.15){while(k+1<=tmax&&n[k+1]<n[k])k++;tau=k;break}}
+if(tau<0)return -1;let x=tau;if(tau>1&&tau<tmax){const a=n[tau-1],c=n[tau],e=n[tau+1],den=a-2*c+e;if(den)x=tau+(a-e)/(2*den)}return sr/x}
+window.__yin=yin;
+const $=id=>document.getElementById(id);
+function msg(s,c){const e=$('nxMsg');if(e){e.textContent=s;e.style.color=c||''}}
+function where(){return t('str')+' '+t('s')[q.s]+', '+(q.f===0?t('open'):t('fret')+' '+q.f)}
+function refresh(){const a=$('nxTarget');if(!a)return;a.textContent=nn(q.m);$('nxWhere').textContent=where();$('nxS').textContent=streak;$('nxR').textContent=best}
+function loop(){if(!an)return;an.getFloatTimeDomainData(buf);const f=yin(buf,ctx.sampleRate);const det=$('nxHeard');
+if(f>0&&!done){const m=12*Math.log2(f/440)+69,r=Math.round(m),cents=Math.round((m-r)*100);const same=((r%12)+12)%12===q.m%12;
+if(det)det.textContent=t('heard')+' : '+nn(r);
+if(same&&Math.abs(cents)<=35){ok++;msg(Math.abs(cents)<=10?t('tune'):cents<0?t('low'):t('high'));
+if(ok>=6){done=true;streak++;if(streak>best){best=streak;try{localStorage.setItem('ga_note_best',best)}catch(e){}}msg(t('good'),'#4ade80');refresh();setTimeout(()=>{newQ();ok=0;done=false;refresh();msg(t('wait'))},1400)}}
+else{ok=0;msg(same?(cents<0?t('low'):t('high')):t('wait'))}}
+else if(f<=0){ok=0;if(det&&!done)det.textContent=''}
+raf=requestAnimationFrame(loop)}
+async function start(){try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){msg(t('deny'),'#f87171');return}
+const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();await ctx.resume();an=ctx.createAnalyser();an.fftSize=4096;buf=new Float32Array(an.fftSize);ctx.createMediaStreamSource(stream).connect(an);
+ok=0;done=false;msg(t('wait'));setBtn();raf=requestAnimationFrame(loop)}
+function stop(){cancelAnimationFrame(raf);raf=null;an=null;stream&&stream.getTracks().forEach(x=>x.stop());stream=null;ctx&&ctx.close();ctx=null;setBtn();msg('')}
+function setBtn(){const b=$('nxGo');if(b)b.textContent=stream?t('stop'):t('start')}
+function build(){const grid=document.querySelector('#toolsView .tl-grid');if(!grid||$('nxPanel'))return;
+const p=document.createElement('div');p.className='panel';p.id='nxPanel';p.dataset.keep='1';p.style.gridColumn='1/-1';
+p.innerHTML=`<h3>${t('h')}</h3><p class="tl-help">${t('help')}</p><div class="tl-big" style="font-size:2.6rem"><span id="nxTarget"></span></div><p class="tl-muted" id="nxWhere"></p>
+<p id="nxMsg" class="tl-muted" aria-live="polite"></p><p id="nxHeard" class="tl-muted"></p>
+<div class="tl-row"><span>${t('score')} : <b id="nxS">0</b></span><span>${t('best')} : <b id="nxR">0</b></span><button class="tl-btn" id="nxSkip">${t('skip')}</button><button class="tl-btn" id="nxGo"></button></div>`;
+const kids=grid.children;if(kids.length>=2)kids[1].after(p);else grid.appendChild(p);
+$('nxGo').onclick=()=>stream?stop():start();
+$('nxSkip').onclick=()=>{newQ();ok=0;done=false;refresh()};
+refresh();setBtn();if(stream)msg(t('wait'))}
+const _r=renderAll;renderAll=function(){_r();build()};
+build();
+})();
+</script>
 <script id="gate-js">
 (function(){
 const CFG=window.GUITAR_ACADEMY_PRICING||{};
@@ -545,10 +595,10 @@ const FREE=Number.isFinite(CFG.freeLessons)?CFG.freeLessons:5;
 const G={
 fr:{
  title:'Apprends la guitare électrique, pas à pas.',
- lead:'48 leçons en 4 niveaux, avec ton coach Guitar Academy : schémas, photos, explications audio, exercices et outils pour progresser sans te décourager.',
+ lead:'48 leçons en 4 niveaux, avec ton coach Riff Octav : schémas, photos, explications audio, exercices et outils pour progresser sans te décourager.',
  signup:'Créer mon compte',signin:'J’ai déjà un compte',
  small:'Compte avec pseudo, e-mail et mot de passe. Tes {f} premières leçons sont gratuites.',
- featTitle:'Ce que tu trouves dans Guitar Academy',featSub:'Une méthode complète, pensée pour ceux qui partent de zéro.',
+ featTitle:'Ce que tu trouves dans Riff Octav',featSub:'Une méthode complète, pensée pour ceux qui partent de zéro.',
  feat:[['48 leçons, 4 niveaux','De la première corde au projet final : Débutant, Fondamentaux, Intermédiaire, Avancé.'],
   ['Des illustrations partout','Schémas clairs et photos du coach dans chaque leçon : tu vois ce que tu dois faire.'],
   ['Une explication audio par leçon','Ton coach t’explique l’essentiel à l’oral, sans te faire relire la fiche.'],
@@ -557,7 +607,7 @@ fr:{
   ['Ta progression sauvegardée','Retrouve tes leçons validées sur tous tes appareils. Disponible en français et en anglais.']],
  offerTitle:'Commence gratuitement, continue quand tu veux',
  free:'<b>Les {f} premières leçons sont gratuites.</b><br>Crée ton compte et teste la méthode sans payer. Pour accéder aux {r} leçons suivantes, choisis une formule mensuelle ou annuelle.',
- foot:'© Guitar Academy · Application en cours de lancement',
+ foot:'© Riff Octav · Application en cours de lancement',
  monthly:'Formule mensuelle',yearly:'Formule annuelle',perMonth:'/ mois',perYear:'/ an',
  mText:'Sans engagement : tu arrêtes quand tu veux.',yText:'Tu paies une fois par an.',soon:'Tarif bientôt annoncé',
  save:'Économie de {p} % par rapport au mensuel',
@@ -571,10 +621,10 @@ fr:{
  lockedTip:'Réservé aux abonnés'},
 en:{
  title:'Learn electric guitar, step by step.',
- lead:'48 lessons in 4 levels, with your Guitar Academy coach: diagrams, photos, audio explanations, exercises and tools to keep you progressing.',
+ lead:'48 lessons in 4 levels, with your Riff Octav coach: diagrams, photos, audio explanations, exercises and tools to keep you progressing.',
  signup:'Create my account',signin:'I already have an account',
  small:'Account with username, email and password. Your first {f} lessons are free.',
- featTitle:'What you get in Guitar Academy',featSub:'A complete method, designed for people starting from zero.',
+ featTitle:'What you get in Riff Octav',featSub:'A complete method, designed for people starting from zero.',
  feat:[['48 lessons, 4 levels','From the first string to the final project: Beginner, Fundamentals, Intermediate, Advanced.'],
   ['Illustrations everywhere','Clear diagrams and coach photos in every lesson: you see what to do.'],
   ['An audio explanation per lesson','Your coach explains the essentials out loud, without just reading the sheet.'],
@@ -583,7 +633,7 @@ en:{
   ['Your progress saved','Find your completed lessons on all your devices. Available in French and English.']],
  offerTitle:'Start for free, continue when you want',
  free:'<b>The first {f} lessons are free.</b><br>Create your account and try the method without paying. To access the next {r} lessons, choose a monthly or yearly plan.',
- foot:'© Guitar Academy · App being launched',
+ foot:'© Riff Octav · App being launched',
  monthly:'Monthly plan',yearly:'Yearly plan',perMonth:'/ month',perYear:'/ year',
  mText:'No commitment: cancel any time.',yText:'You pay once a year.',soon:'Price coming soon',
  save:'Save {p}% compared with monthly',
