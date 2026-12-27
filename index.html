@@ -1415,8 +1415,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V89'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V89'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V90'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V90'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
@@ -1474,6 +1474,36 @@ $('lvAll').onclick=()=>{close();card();try{const n=document.querySelector('.nav[
 window.__lv={compute:()=>compute(),set:a=>{pts=a.slice()},card};
 const _r=renderAll;renderAll=function(){_r.apply(this,arguments);try{card()}catch(e){}};
 try{card()}catch(e){}
+})();
+</script>
+<script id="cheer">
+/* Message d'encouragement après la validation d'une leçon (court, chaleureux, varié). */
+(function(){
+const L=()=>typeof language!=='undefined'?language:'fr';
+const TX={
+fr:{pool:['Bravo ! Encore une leçon de validée. Tu en es à {n} sur 48.','Bien joué ! Chaque leçon te rapproche du son que tu veux.','Beau travail ! C’est la régularité qui fait progresser.','Excellent ! Même 10 minutes par jour, ça compte.','Super ! Tu avances à ton rythme, et c’est le bon.','Chapeau ! Tu viens de franchir une nouvelle étape.','Voilà ! Rejoue ça demain : c’est comme ça que ça s’ancre.','Très bien ! Les doigts apprennent vite quand on répète doucement.'],
+first:'Première leçon validée ! Le plus dur, c’est de commencer : c’est fait.',levelDone:'Niveau {lv} terminé ! Tu peux être fier de toi.',all:'Les 48 leçons sont validées ! Bravo, quel parcours !',half:'Déjà {n} leçons ! Tu es à mi-chemin, continue comme ça.',
+lv:{N1:'Débutant',N2:'Intermédiaire',N3:'Avancé',N4:'Expert'},next:'Leçon suivante',close:'Fermer',count:'{n} / 48 leçons validées'},
+en:{pool:['Well done! Another lesson completed. You are at {n} of 48.','Nice one! Every lesson brings you closer to the sound you want.','Great work! Steady practice is what makes you improve.','Excellent! Even 10 minutes a day counts.','Great! You are moving at your own pace, and it is the right one.','Hats off! You just reached a new step.','There you go! Play it again tomorrow: that is how it sticks.','Very good! Fingers learn fast when you repeat slowly.'],
+first:'First lesson completed! The hardest part is starting: and you did it.',levelDone:'Level {lv} completed! You can be proud of yourself.',all:'All 48 lessons completed! Well done, what a journey!',half:'Already {n} lessons! You are halfway there, keep going.',
+lv:{N1:'Beginner',N2:'Intermediate',N3:'Advanced',N4:'Expert'},next:'Next lesson',close:'Close',count:'{n} / 48 lessons completed'}};
+const T=()=>TX[L()]||TX.fr;
+const css=document.createElement('style');css.textContent='.ch-box{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9998;width:min(440px,calc(100% - 24px));background:linear-gradient(135deg,#0d3b2e,#0e2c55);border:2px solid #2ecc71;border-radius:16px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.55);animation:chUp .35s ease-out}.ch-box .ch-e{font-size:2rem;line-height:1}.ch-box .ch-m{font-size:1.15rem;font-weight:700;margin:6px 0 4px;line-height:1.35}.ch-box .ch-c{color:#9fe3bd;font-size:.9rem;margin-bottom:10px}.ch-box .ch-b{display:flex;gap:8px;flex-wrap:wrap}@keyframes chUp{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}';document.head.appendChild(css);
+function FREEN(){const c=window.GUITAR_ACADEMY_PRICING||{};return Number.isFinite(c.freeLessons)?c.freeLessons:5}
+function pick(id){try{const x=T(),n=completed.length,les=lessons.find(l=>l.id===id),lv=les&&les.level;
+if(n>=48)return x.all;
+const same=lessons.filter(l=>l.level===lv);if(same.length&&same.every(l=>completed.includes(l.id)))return x.levelDone.replace('{lv}',x.lv[lv]||lv);
+if(n===1)return x.first;if(n===24)return x.half.replace('{n}',n);
+return x.pool[(n*5+id.length)%x.pool.length].replace('{n}',n)}catch(e){return null}}
+function show(id){try{const old=document.getElementById('chBox');if(old)old.remove();const m=pick(id);if(!m)return;const x=T(),i=lessons.findIndex(l=>l.id===id),nx=lessons[i+1],ok=nx&&i+1<FREEN();
+const d=document.createElement('div');d.className='ch-box';d.id='chBox';d.setAttribute('role','status');
+d.innerHTML=`<div class="ch-e">🎉</div><div class="ch-m">${m}</div><div class="ch-c">${x.count.replace('{n}',completed.length)}</div><div class="ch-b">${ok?'<button class="action" id="chNext" type="button">'+x.next+'</button>':''}<button class="secondary" id="chX" type="button">${x.close}</button></div>`;
+document.body.appendChild(d);document.getElementById('chX').onclick=()=>d.remove();const b=document.getElementById('chNext');if(b)b.onclick=()=>{d.remove();try{openLesson(nx.id)}catch(e){}};
+setTimeout(()=>{if(d.isConnected)d.remove()},20000)}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('#completeBtn'):null;if(!b)return;let id;try{id=current.id;if(completed.includes(id))return}catch(x){return}
+setTimeout(()=>show(id),350)},true);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.nav'))try{document.getElementById('chBox')&&document.getElementById('chBox').remove()}catch(x){}},true);
+window.__cheer={show,pick};
 })();
 </script>
 </body></html>
