@@ -366,7 +366,7 @@ async function startTune(){window.__stopNote&&window.__stopNote();ac();try{strea
 const c=ac();an=c.createAnalyser();an.fftSize=4096;buf=new Float32Array(an.fftSize);c.createMediaStreamSource(stream).connect(an);
 $('#tlTune').textContent=t('stop');tun=requestAnimationFrame(loop)}
 function stopTune(){cancelAnimationFrame(tun);tun=null;stream&&stream.getTracks().forEach(s=>s.stop());$('#tlTune').textContent=t('start');$('#tlNote').textContent='–'}
-window.__stopTune=()=>{if(tun)stopTune()};window.__ac=ac;document.addEventListener('visibilitychange',()=>{if(document.hidden&&tun)stopTune()});
+window.__stopTune=()=>{if(tun)stopTune()};window.__ac=ac;window.__stopMet=()=>{if(met)stopMet()};document.addEventListener('visibilitychange',()=>{if(document.hidden&&tun)stopTune()});
 function pitch(b,sr){let n=b.length,rms=0;for(const v of b)rms+=v*v;if(Math.sqrt(rms/n)<.004)return -1;
 let best=-1,bc=0;for(let lag=Math.floor(sr/1000);lag<Math.floor(sr/60);lag++){let s=0;for(let i=0;i<n-lag;i++)s+=b[i]*b[i+lag];if(s>bc){bc=s;best=lag}}return best>0?sr/best:-1}
 function loop(){an.getFloatTimeDomainData(buf);let f=pitch(buf,ctx.sampleRate);if(!(f>0)&&window.__yin)f=window.__yin(buf,ctx.sampleRate);
@@ -399,8 +399,8 @@ draw();
 <script>
 (function(){
 const L=()=>typeof language!=='undefined'?language:'fr';
-const T={fr:{quiz:'Trouve la note sur le manche',fs:'⛶ Plein écran',fsx:'✕ Quitter',rot:'↻ Tourne ton appareil à l’horizontale pour un manche plus grand.',on:'sur la corde',str:['Mi aigu','Si','Sol','Ré','La','Mi grave'],good:'Bravo !',wrongS:'Pas la bonne corde.',wrong:'Ça, c’est un',skip:'Note suivante',score:'Série',best:'Record',ch:'Accords de base',play:'▶ Écouter',chH:'Touche un accord pour voir où poser les doigts et l’entendre.',leg:'Chiffre = doigt (1 index, 2 majeur, 3 annulaire, 4 auriculaire) · ○ = corde à vide · ✕ = ne pas jouer · Corde grave en bas, comme sur une tablature.',qH:'La colonne grise donne le nom de chaque corde à vide (jouée sans doigt). Touche la case où se trouve la note demandée, sur la corde indiquée. La corde du haut est la plus fine. La case 12 donne la même note que la corde à vide.',zero:'corde à vide',zn:['Mi','Si','Sol','Ré','La','Mi']},
-en:{quiz:'Find the note on the neck',fs:'⛶ Full screen',fsx:'✕ Exit',rot:'↻ Turn your device sideways for a bigger neck.',on:'on the',str:['high E','B','G','D','A','low E'],good:'Well done!',wrongS:'Wrong string.',wrong:'That’s a',skip:'Next note',score:'Streak',best:'Best',ch:'Basic chords',play:'▶ Listen',chH:'Tap a chord to see where to put your fingers and hear it.',leg:'Number = finger (1 index, 2 middle, 3 ring, 4 pinky) · ○ = open string · ✕ = don’t play · Low string at the bottom, like in a tab.',qH:'The grey column shows the name of each open string (played with no finger). Tap the fret where the note is, on the string shown. The top string is the thinnest. Fret 12 gives the same note as the open string.',zero:'open string',zn:['E','B','G','D','A','E']}};
+const T={fr:{quiz:'Trouve la note sur le manche',fs:'⛶ Plein écran',fsx:'✕ Quitter',rot:'↻ Tourne ton appareil à l’horizontale pour un manche plus grand.',on:'sur la corde',str:['Mi aigu','Si','Sol','Ré','La','Mi grave'],good:'Bravo !',wrongS:'Pas la bonne corde.',wrong:'Ça, c’est un',skip:'Note suivante',score:'Série',best:'Record',ch:'Accords de base',play:'▶ Écouter',chH:'Touche un accord pour voir où poser les doigts et l’entendre.',leg:'Chiffre = doigt (1 index, 2 majeur, 3 annulaire, 4 auriculaire) · ○ = corde à vide · ✕ = ne pas jouer · Corde grave en bas, comme sur une tablature.',qH:'La colonne grise donne le nom de chaque corde à vide (jouée sans doigt). Touche la case où se trouve la note demandée, sur la corde indiquée. La corde du haut est la plus fine. La case 12 donne la même note que la corde à vide.',qS:'Touche la case de la note demandée, sur la corde indiquée.',more:'Plus d’explications',zero:'corde à vide',zn:['Mi','Si','Sol','Ré','La','Mi']},
+en:{quiz:'Find the note on the neck',fs:'⛶ Full screen',fsx:'✕ Exit',rot:'↻ Turn your device sideways for a bigger neck.',on:'on the',str:['high E','B','G','D','A','low E'],good:'Well done!',wrongS:'Wrong string.',wrong:'That’s a',skip:'Next note',score:'Streak',best:'Best',ch:'Basic chords',play:'▶ Listen',chH:'Tap a chord to see where to put your fingers and hear it.',leg:'Number = finger (1 index, 2 middle, 3 ring, 4 pinky) · ○ = open string · ✕ = don’t play · Low string at the bottom, like in a tab.',qH:'The grey column shows the name of each open string (played with no finger). Tap the fret where the note is, on the string shown. The top string is the thinnest. Fret 12 gives the same note as the open string.',qS:'Tap the fret of the note shown, on the string shown.',more:'More explanations',zero:'open string',zn:['E','B','G','D','A','E']}};
 const t=k=>(T[L()]||T.fr)[k];
 const NF=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'],NE=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const nn=i=>(L()==='en'?NE:NF)[i];
@@ -453,7 +453,7 @@ for(let k=1;k<=4;k++)s+=`<text x="${70+(k-.5)*62}" y="158" text-anchor="middle" 
 return s+'</svg>'}
 function add(){const grid=document.querySelector('#toolsView .tl-grid');if(!grid)return;
 const p1=document.createElement('div');p1.className='panel';p1.style.gridColumn='1/-1';
-p1.innerHTML=`<button class="tl-btn fq-fs" id="fqFs" type="button">${t('fs')}</button><button class="tl-btn fq-exit" id="fqExit" type="button">${t('fsx')}</button><h3>${t('quiz')}</h3><p class="tl-help">${t('qH')}</p><div class="tl-big" style="font-size:2.2rem">${nn(q.n)} <small class="tl-muted" style="font-size:1rem">${t('on')} ${t('str')[q.s]}</small></div>
+p1.innerHTML=`<button class="tl-btn fq-fs" id="fqFs" type="button">${t('fs')}</button><button class="tl-btn fq-exit" id="fqExit" type="button">${t('fsx')}</button><h3>${t('quiz')}</h3><p class="tl-help">${t('qS')}</p><details class="tp-more"><summary>${t('more')}</summary><p class="tl-help">${t('qH')}</p></details><div class="tl-big" style="font-size:2.2rem">${nn(q.n)} <small class="tl-muted" style="font-size:1rem">${t('on')} ${t('str')[q.s]}</small></div>
 <div class="fq-scroll"><div class="fq-board" id="fqB"></div><div class="fq-nums">${[...Array(13)].map((_,i)=>i===0?`<span class="fq-zl">${t('zero')}</span>`:`<span>${i}</span>`).join('')}</div></div>
 <p class="fq-rot">${t('rot')}</p><p id="fqMsg" class="tl-muted" aria-live="polite"></p><div class="tl-row"><span>${t('score')} : <b id="fqS">${streak}</b></span><span>${t('best')} : <b id="fqR">${best}</b></span><button class="tl-btn" id="fqSkip">${t('skip')}</button></div>`;
 grid.appendChild(p1);const b=p1.querySelector('#fqB');
@@ -472,7 +472,7 @@ try{if(on){const d=document.documentElement;if(d.requestFullscreen&&!document.fu
 else{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}}catch(e){}}
 document.addEventListener('fullscreenchange',()=>{if(full&&!document.fullscreenElement)setFull(false)});
 document.addEventListener('keydown',e=>{if(full&&e.key==='Escape')setFull(false)});
-document.addEventListener('click',e=>{if(full&&e.target.closest&&e.target.closest('.nav'))setFull(false)},true);
+document.addEventListener('click',e=>{if(full&&e.target.closest&&e.target.closest('.nav,.tp-chip'))setFull(false)},true);
 function strum(){CH[chord][2].map((f,i)=>[f,i]).reverse().forEach(([f,i],k)=>{if(f>=0)pluck(OPEN[i]+f,k*.045)})}
 function tap(s,f,c){const m=OPEN[s]+f,n=m%12;pluck(m);c.dataset.n=nn(n);const msg=document.getElementById('fqMsg');
 if(s===q.s&&n===q.n){c.classList.add('ok');streak++;if(streak>best){best=streak;try{localStorage.setItem('ga_fq_best',best)}catch(e){}}msg.textContent=t('good');setTimeout(()=>{newQ();redraw()},900)}
@@ -950,7 +950,7 @@ tm=setTimeout(()=>{if(!playing)return;if(last){if(loop){idx=rng[0];tick();return
 function play(){if(finished||idx<rng[0]||idx>rng[1]){idx=rng[0];finished=false}playing=true;setBtn();setMsg('');tick()}
 function pause(){playing=false;clearTimeout(tm);setBtn()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)pause();stopMic()}});
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.nav')){if(playing)pause();stopMic();if(full)setFull(false)}},true);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.nav,.tp-chip')){if(playing)pause();stopMic();if(full)setFull(false)}},true);
 for(const k of ['__stopTune','__stopNote']){const o=window[k];window[k]=function(){try{o&&o.apply(this,arguments)}catch(e){}if(listen&&!window.__spStarting)stopMic()}}
 const _r=renderAll;renderAll=function(){_r();build()};
 window.__spState=()=>({idx,listen,playing,bpm,mult,sel,loop,rng:rng.slice(),N:maxFret()});
@@ -960,8 +960,8 @@ window.__spState=()=>({idx,listen,playing,bpm,mult,sel,loop,rng:rng.slice(),N:ma
 <script id="rhythm">
 (function(){
 const L=()=>typeof language!=='undefined'?language:'fr';
-const TX={fr:{h:'Joue en rythme',help:'Écoute le clic. Après 4 temps d’attente, joue une note ou un accord sur chaque clic pendant 4 mesures. Le micro mesure si tu es pile, en avance ou en retard.',tip:'Conseil : mets un casque, pour que le micro n’entende pas le clic. Ne joue pas pendant les 4 premiers temps.',go:'▶ Démarrer',stop:'⏹ Arrêter',tempo:'Tempo',click:'Clic audible',deny:'Micro refusé : autorise-le dans les réglages du navigateur.',wait:'Écoute… ne joue pas encore.',now:'À toi : joue sur chaque clic !',cnt:'Attente',score:'Mesures',perfect:'Pile',near:'À peine décalé',far:'Décalé',miss:'Manqué',early:'en avance',late:'en retard',avg:'En moyenne tu es',avg0:'En moyenne : pile sur le temps',reg:'Régularité',few:'Je n’ai pas bien entendu tes notes ({n} sur {m}). Joue plus fort ou rapproche la guitare du micro, et mets un casque pour que le micro n’entende pas le clic.',great:'Très bien, tu es en rythme !',ok:'Pas mal, continue !',work:'Continue à t’entraîner, essaie un tempo plus lent.',shift:'Tu es régulier mais décalé de {ms} ms. Si tu sentais être en rythme, c’est peut-être le décalage de ton appareil : appuie sur « Recaler ».',recal:'Recaler',reset:'Remettre à zéro',off:'Décalage appareil',ms:'ms',again:'Recommence quand tu veux.',of:'sur'},
-en:{h:'Play in time',help:'Listen to the click. After 4 waiting beats, play a note or a chord on every click for 4 bars. The microphone measures whether you are on the beat, early or late.',tip:'Tip: wear headphones so the microphone does not hear the click. Do not play during the first 4 beats.',go:'▶ Start',stop:'⏹ Stop',tempo:'Tempo',click:'Audible click',deny:'Microphone blocked: allow it in your browser settings.',wait:'Listen… do not play yet.',now:'Your turn: play on every click!',cnt:'Wait',score:'Bars',perfect:'On the beat',near:'Slightly off',far:'Off',miss:'Missed',early:'early',late:'late',avg:'On average you are',avg0:'On average: right on the beat',reg:'Steadiness',few:'I could not hear your notes well ({n} of {m}). Play louder or move the guitar closer to the microphone, and wear headphones so the microphone does not hear the click.',great:'Very good, you are in time!',ok:'Not bad, keep going!',work:'Keep practising, try a slower tempo.',shift:'You are steady but off by {ms} ms. If you felt in time, it may be your device’s delay: press “Re-align”.',recal:'Re-align',reset:'Reset',off:'Device offset',ms:'ms',again:'Start again whenever you like.',of:'of'}};
+const TX={fr:{h:'Joue en rythme',help:'Joue sur chaque clic, avec un casque. Le micro mesure ton écart.',more:'Plus d’explications',detail:'Écoute le clic. Après 4 temps d’attente, joue une note ou un accord sur chaque clic pendant 4 mesures. Le micro mesure si tu es pile, en avance ou en retard.',tip:'Conseil : mets un casque, pour que le micro n’entende pas le clic. Ne joue pas pendant les 4 premiers temps.',go:'▶ Démarrer',stop:'⏹ Arrêter',tempo:'Tempo',click:'Clic audible',deny:'Micro refusé : autorise-le dans les réglages du navigateur.',wait:'Écoute… ne joue pas encore.',now:'À toi : joue sur chaque clic !',cnt:'Attente',score:'Mesures',perfect:'Pile',near:'À peine décalé',far:'Décalé',miss:'Manqué',early:'en avance',late:'en retard',avg:'En moyenne tu es',avg0:'En moyenne : pile sur le temps',reg:'Régularité',few:'Je n’ai pas bien entendu tes notes ({n} sur {m}). Joue plus fort ou rapproche la guitare du micro, et mets un casque pour que le micro n’entende pas le clic.',great:'Très bien, tu es en rythme !',ok:'Pas mal, continue !',work:'Continue à t’entraîner, essaie un tempo plus lent.',shift:'Tu es régulier mais décalé de {ms} ms. Si tu sentais être en rythme, c’est peut-être le décalage de ton appareil : appuie sur « Recaler ».',recal:'Recaler',reset:'Remettre à zéro',off:'Décalage appareil',ms:'ms',again:'Recommence quand tu veux.',of:'sur'},
+en:{h:'Play in time',help:'Play on every click, with headphones. The microphone measures your timing.',more:'More explanations',detail:'Listen to the click. After 4 waiting beats, play a note or a chord on every click for 4 bars. The microphone measures whether you are on the beat, early or late.',tip:'Tip: wear headphones so the microphone does not hear the click. Do not play during the first 4 beats.',go:'▶ Start',stop:'⏹ Stop',tempo:'Tempo',click:'Audible click',deny:'Microphone blocked: allow it in your browser settings.',wait:'Listen… do not play yet.',now:'Your turn: play on every click!',cnt:'Wait',score:'Bars',perfect:'On the beat',near:'Slightly off',far:'Off',miss:'Missed',early:'early',late:'late',avg:'On average you are',avg0:'On average: right on the beat',reg:'Steadiness',few:'I could not hear your notes well ({n} of {m}). Play louder or move the guitar closer to the microphone, and wear headphones so the microphone does not hear the click.',great:'Very good, you are in time!',ok:'Not bad, keep going!',work:'Keep practising, try a slower tempo.',shift:'You are steady but off by {ms} ms. If you felt in time, it may be your device’s delay: press “Re-align”.',recal:'Re-align',reset:'Reset',off:'Device offset',ms:'ms',again:'Start again whenever you like.',of:'of'}};
 const t=k=>(TX[L()]||TX.fr)[k];
 const $=id=>document.getElementById(id);
 const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
@@ -987,7 +987,7 @@ const css=document.createElement('style');css.textContent='#rhPanel{order:-1}.rh
 
 function build(){const grid=document.querySelector('#toolsView .tl-grid');if(!grid||$('rhPanel'))return;
 const p=document.createElement('div');p.className='panel';p.id='rhPanel';p.dataset.keep='1';p.style.gridColumn='1/-1';
-p.innerHTML=`<h3>${t('h')}</h3><p class="tl-help">${t('help')}</p><p class="tl-muted">${t('tip')}</p>
+p.innerHTML=`<h3>${t('h')}</h3><p class="tl-help">${t('help')}</p><details class="tp-more"><summary>${t('more')}</summary><p class="tl-help">${t('detail')}</p><p class="tl-muted">${t('tip')}</p></details>
 <div class="rh-big" id="rhBig">&nbsp;</div><div class="rh-dots" id="rhDots">${'<i class="cnt"></i>'.repeat(COUNT)}${'<i></i>'.repeat(BEATS)}</div>
 <div class="tl-row"><button class="tl-btn" id="rhGo" type="button">${t('go')}</button><label class="tl-muted">${t('tempo')} <input type="range" class="tl-r" id="rhBpm" min="40" max="120" value="${bpm}"> <b id="rhBpmV">${bpm}</b> BPM</label><label class="tl-muted"><input type="checkbox" id="rhSnd"${snd?' checked':''}> ${t('click')}</label></div>
 <p class="tl-muted" id="rhMsg"></p><div class="rh-res" id="rhRes"></div><div class="tl-row tl-muted" id="rhOff"></div>`;
@@ -1036,10 +1036,37 @@ if(Math.abs(ev.mean)>35&&ev.sd<40)m+=`<p class="tl-muted">${t('shift').replace('
 const R=$('rhRes');if(!R)return;R.innerHTML=ev.n<8?`<p>${m}</p>`:m;const b=$('rhRecal');if(b)b.onclick=()=>{corr=Math.round(corr+ev.mean);sv('ga_rh_off',corr);offUI();b.remove()};
 msg(t('again'))}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)stopRun(true)});
-document.addEventListener('click',e=>{if(run&&e.target.closest&&e.target.closest('.nav'))stopRun(true)},true);
+document.addEventListener('click',e=>{if(run&&e.target.closest&&e.target.closest('.nav,.tp-chip'))stopRun(true)},true);
 for(const k of ['__stopTune','__stopNote']){const o=window[k];window[k]=function(){try{o&&o.apply(this,arguments)}catch(e){}if(run&&!window.__rhStarting)stopRun(true)}}
 const _r=renderAll;renderAll=function(){if(run)stopRun(true);const old=$('rhPanel');if(old)old.remove();_r();build()};
 window.__rh={mode:()=>run&&run.mode,cnt:()=>run&&run.cnt,Onset,evaluate,state:()=>({running:!!run,bpm,corr,snd,last}),feed:(tm,r)=>run&&run.feed(tm,r),t0:()=>run&&run.t0,now:()=>run&&run.c.currentTime};
+})();
+</script>
+
+<script id="tools-picker">
+(function(){
+const L=()=>{try{return lg()==='en'?'en':'fr'}catch(e){return 'fr'}};
+const TX={fr:{song:'🎵 Morceaux',note:'🎯 Joue cette note',rhythm:'⏱ Rythme',tuner:'🎸 Accordeur',metro:'🥁 Métronome',quiz:'🔎 Trouve la note',chords:'✋ Accords',aria:'Choisis un outil'},
+en:{song:'🎵 Songs',note:'🎯 Play this note',rhythm:'⏱ Rhythm',tuner:'🎸 Tuner',metro:'🥁 Metronome',quiz:'🔎 Find the note',chords:'✋ Chords',aria:'Choose a tool'}};
+const t=k=>(TX[L()]||TX.fr)[k];
+const ORDER=['song','note','rhythm','tuner','metro','quiz','chords'];
+const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
+let cur=ls('ga_tool','song');if(ORDER.indexOf(cur)<0)cur='song';
+const css=document.createElement('style');css.textContent='.tp-bar{display:flex;gap:8px;flex-wrap:wrap;margin:.2rem 0 1rem}.tp-chip{border:1px solid #31506b;background:rgba(255,255,255,.04);color:#e6f0fa;border-radius:999px;padding:.55rem 1rem;font:inherit;font-weight:600;cursor:pointer;min-height:44px}.tp-chip.on{background:linear-gradient(135deg,#00d1ff,#6a5cff);border-color:transparent;color:#04121f}.tp-off{display:none!important}#toolsView .tl-grid>.panel[data-tool]:not(.tp-off){grid-column:1/-1}.tp-more{margin:.4rem 0}.tp-more summary{cursor:pointer;color:#8fd8ff;font-weight:600}@media(max-width:560px){.tp-chip{padding:.5rem .8rem;font-size:.92rem}}';document.head.appendChild(css);
+function kind(p){if(p.id==='spPanel')return'song';if(p.id==='nxPanel')return'note';if(p.id==='rhPanel')return'rhythm';if(p.querySelector('#tlTune'))return'tuner';if(p.querySelector('#tlMet'))return'metro';if(p.querySelector('#fqB'))return'quiz';if(p.querySelector('#chD'))return'chords';return null}
+function apply(){const v=document.getElementById('toolsView');if(!v)return;const grid=v.querySelector('.tl-grid');if(!grid)return;
+const have=new Set();grid.querySelectorAll(':scope > .panel').forEach(p=>{const k=kind(p);if(!k)return;have.add(k);p.dataset.tool=k;p.classList.toggle('tp-off',k!==cur)});
+const eff=have.has(cur)?cur:(ORDER.find(k=>have.has(k))||cur);grid.querySelectorAll(':scope > .panel[data-tool]').forEach(p=>p.classList.toggle('tp-off',p.dataset.tool!==eff));
+let bar=document.getElementById('tpBar');
+if(!bar||bar.dataset.lang!==L()){if(bar)bar.remove();bar=document.createElement('div');bar.id='tpBar';bar.className='tp-bar';bar.dataset.lang=L();bar.setAttribute('role','tablist');bar.setAttribute('aria-label',t('aria'));
+bar.innerHTML=ORDER.map(k=>`<button type="button" class="tp-chip" role="tab" data-k="${k}">${t(k)}</button>`).join('');
+bar.onclick=e=>{const b=e.target.closest('.tp-chip');if(!b)return;try{window.__stopTune&&window.__stopTune();window.__stopMet&&window.__stopMet()}catch(x){}cur=b.dataset.k;try{localStorage.setItem('ga_tool',cur)}catch(x){}apply()};
+grid.before(bar)}
+bar.querySelectorAll('.tp-chip').forEach(b=>{const on=b.dataset.k===eff;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');b.style.display=have.has(b.dataset.k)?'':'none'})}
+let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;apply()})};
+const v=document.getElementById('toolsView');if(v){new MutationObserver(sched).observe(v,{childList:true,subtree:true})}
+apply();setTimeout(apply,400);
+const _r=renderAll;renderAll=function(){_r();sched()};
 })();
 </script>
 
@@ -1280,8 +1307,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V66'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V66'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V67'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V67'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
