@@ -500,14 +500,14 @@ function vkey(){return 'ga_voice_'+(language==='en'?'en':'fr')}
 function voice(){const v=vlist();let n='';try{n=localStorage.getItem(vkey())||''}catch(e){}return v.find(x=>x.name===n)||v[0]||null}
 let PZ=[];
 function getScript(){let sc='';try{const c=content(current);sc=(c&&c.audio_script)||''}catch(e){}if(!sc){try{const tr=current.data.translations;sc=(tr[language]&&tr[language].audio_script)||(tr.fr&&tr.fr.audio_script)||current.data.audio_script||''}catch(e){}}return sc}
-function textOf(){const root=document.querySelector('#lessonDetail');if(!root)return[];const sc=getScript();PZ=[];if(sc){const ch=[];sc.split(/\n+/).forEach(par=>{const ss=(par.match(/\S.*?[.!?…](?=\s|$)|\S.*$/g)||[par]).map(x=>x.trim()).filter(Boolean);let cur='';ss.forEach(x=>{if(cur&&(cur+' '+x).length>200){ch.push(cur);PZ.push(260);cur=x}else cur=cur?cur+' '+x:x});if(cur){ch.push(cur);PZ.push(520)}});return ch}const out=[];
+function textOf(){const root=document.querySelector('#lessonDetail');if(!root)return[];const sc=getScript();PZ=[];if(sc){const ch=[];sc.split(/\n+/).forEach(par=>{const ss=(par.match(/\S.*?[.!?…](?=\s|$)|\S.*$/g)||[par]).map(x=>x.trim()).filter(Boolean);let cur='';ss.forEach(x=>{if(cur&&(cur+' '+x).length>230){ch.push(cur);PZ.push(120);cur=x}else cur=cur?cur+' '+x:x});if(cur){ch.push(cur);PZ.push(380)}});return ch}const out=[];
 root.querySelectorAll('h1,h2,h3,p,li,figcaption').forEach(e=>{if(e.closest('.tl-audio,[role=note]'))return;if(e.tagName==='LI'&&e.closest('ol.legend')==null&&e.closest('ul,ol')==null)return;
 let t=e.textContent.replace(/\s+/g,' ').replace(/[🖼🎯✅📌]/g,'').trim();if(t.length>1)out.push(t)});
-const chunks=[];out.forEach(t=>{(t.match(/\S.*?[.!?…](?=\s|$)|\S.*$/g)||[t]).forEach(x=>{x=x.trim();if(x){chunks.push(x);PZ.push(260)}})});return chunks}
+const chunks=[];out.forEach(t=>{(t.match(/\S.*?[.!?…](?=\s|$)|\S.*$/g)||[t]).forEach(x=>{x=x.trim();if(x){chunks.push(x);PZ.push(150)}})});return chunks}
 function ui(){if(!bar)return;bar.querySelector('.a-main').textContent=playing?(paused?tt('resume'):tt('pause')):tt('btn');bar.querySelector('.a-stop').hidden=!playing}
 function next(tk){if(tk!==token)return;if(idx>=queue.length){playing=false;paused=false;ui();return}
 const k=idx++;const tx=queue[k];const u=new SpeechSynthesisUtterance(tx);u.lang=language==='en'?'en-US':'fr-FR';const v=voice();if(v){u.voice=v;if(v.lang)u.lang=v.lang}
-const vr=[1,1.02,0.985][k%3],vp=[1,1.04,0.97][k%3];u.rate=rate*vr*(/!\s*$/.test(tx)?1.04:1);u.pitch=vp+(/\?\s*$/.test(tx)?0.06:0);
+const vr=[1,1.01,0.99][k%3],vp=[1,1.02,0.985][k%3];u.rate=rate*vr*(/!\s*$/.test(tx)?1.04:1);u.pitch=vp+(/\?\s*$/.test(tx)?0.06:0);
 u.onend=()=>{if(tk===token)setTimeout(()=>next(tk),PZ[k]||240)};u.onerror=()=>{if(tk===token){playing=false;ui()}};SS.speak(u)}
 function stop(){token++;if(au){try{au.pause()}catch(e){}au=null}try{SS.cancel()}catch(e){}playing=false;paused=false;ui()}
 function playFile(){const a=new Audio(fileUrl);au=a;a.playbackRate=frate();a.onended=()=>{if(au===a){au=null;playing=false;paused=false;ui()}};a.onerror=()=>{if(au===a){au=null;fileUrl=null;start()}};playing=true;paused=false;ui();const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(au===a){au=null;playing=false;ui()}})}
@@ -724,7 +724,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)window.__st
 function setBtn(){const b=$('nxGo');if(b)b.textContent=stream?t('stop'):t('start')}
 function build(){const grid=document.querySelector('#toolsView .tl-grid');if(!grid||$('nxPanel'))return;
 const p=document.createElement('div');p.className='panel';p.id='nxPanel';p.dataset.keep='1';p.style.gridColumn='1/-1';
-p.innerHTML=`<h3>${t('h')}</h3><p class="tl-help">${t('help')}</p><div class="nx-steps"><b>${t('how')}</b><ol>${t('steps').map(s=>`<li>${s}</li>`).join('')}</ol><button class="tl-btn" id="nxSay" type="button">${t('listen')}</button></div><div class="tl-big" style="font-size:2.6rem"><span id="nxTarget"></span></div><p id="nxSeq" style="margin:4px 0 8px"></p><div style="display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 10px"><div id="nxLeft" class="nx-hand"></div><div id="nxRight" class="nx-hand"></div></div><p class="tl-muted" id="nxWhere" style="display:none"></p><style>.nx-hand{flex:1 1 300px;max-width:470px;border:1px solid #24547a;border-radius:12px;padding:10px 12px;background:#0a1626}.nx-h{font-weight:700;color:#eaf8ff;margin:0 0 6px;font-size:.95rem}.nx-cap{margin:6px 0 0;color:#cfe8ff;font-size:.95rem}.nx-steps{background:#0d2238;border:1px solid #24547a;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:1.02rem;color:#eaf8ff}.nx-steps ol{margin:6px 0 10px 20px;padding:0}.nx-steps li{margin:3px 0}@keyframes nxp{0%,100%{stroke-width:2.5}50%{stroke-width:6}}.nx-pulse{animation:nxp 1.2s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.nx-pulse{animation:none}}</style>
+p.innerHTML=`<h3>${t('h')}</h3><p class="tl-help">${t('help')}</p><div class="nx-steps"><b>${t('how')}</b><ol>${t('steps').map(s=>`<li>${s}</li>`).join('')}</ol><button class="tl-btn" id="nxSay" data-k="note" type="button">${t('listen')}</button></div><div class="tl-big" style="font-size:2.6rem"><span id="nxTarget"></span></div><p id="nxSeq" style="margin:4px 0 8px"></p><div style="display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 10px"><div id="nxLeft" class="nx-hand"></div><div id="nxRight" class="nx-hand"></div></div><p class="tl-muted" id="nxWhere" style="display:none"></p><style>.nx-hand{flex:1 1 300px;max-width:470px;border:1px solid #24547a;border-radius:12px;padding:10px 12px;background:#0a1626}.nx-h{font-weight:700;color:#eaf8ff;margin:0 0 6px;font-size:.95rem}.nx-cap{margin:6px 0 0;color:#cfe8ff;font-size:.95rem}.nx-steps{background:#0d2238;border:1px solid #24547a;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:1.02rem;color:#eaf8ff}.nx-steps ol{margin:6px 0 10px 20px;padding:0}.nx-steps li{margin:3px 0}@keyframes nxp{0%,100%{stroke-width:2.5}50%{stroke-width:6}}.nx-pulse{animation:nxp 1.2s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.nx-pulse{animation:none}}</style>
 <div id="nxState" class="nx-state" aria-live="polite"></div><p id="nxMsg" class="tl-muted" aria-live="polite"></p><p id="nxHeard" class="tl-muted"></p><button class="tl-btn nx-okb" id="nxOk" type="button" hidden>${t('iok')}</button>
 <div class="tl-row"><span>${t('score')} : <b id="nxS">0</b></span><span>${t('best')} : <b id="nxR">0</b></span><label class="tl-muted">${t('len')} <select id="nxLen">${[1,3,5].map(n=>`<option value="${n}"${n===L?' selected':''}>${t('n'+n)}</option>`).join('')}</select></label><button class="tl-btn" id="nxSkip">${t('skip')}</button><button class="tl-btn" id="nxGo"></button></div>
 <details style="margin-top:12px"><summary class="tl-muted" style="cursor:pointer;font-size:.85rem">${t('diag')}</summary><p class="tl-muted" id="nxDiag" style="font-size:.8rem;word-break:break-word;margin-top:6px"></p></details>`;
@@ -736,19 +736,7 @@ $('nxLen').onchange=e=>{L=+e.target.value;try{localStorage.setItem('ga_note_len'
 refresh();setBtn();if(stream)msg(t('wait'))}
 const _r=renderAll;renderAll=function(){_r();build()};
 build();
-(function(){if(window.__nxSpk)return;window.__nxSpk=1;const SS=window.speechSynthesis;
-const stopV=()=>{try{SS&&SS.cancel()}catch(e){}const b=document.getElementById('nxSay');if(b)b.textContent=TX[lg()].listen};
-window.__nxStopVoice=stopV;
-document.addEventListener('click',e=>{const c=e.target&&e.target.closest?e.target.closest('#nxSay,#nxGo'):null;if(!c)return;
-if(c.id==='nxGo'){stopV();return}
-if(!SS){c.textContent='—';return}
-if(SS.speaking){stopV();return}
-const T=TX[lg()],u=new SpeechSynthesisUtterance(T.steps.map((s,i)=>(i+1)+'. '+s).join(' '));u.lang=lg()==='en'?'en-US':'fr-FR';u.rate=.95;
-u.onend=u.onerror=()=>{const b=document.getElementById('nxSay');if(b)b.textContent=TX[lg()].listen};
-if(window.__stopTune)try{window.__stopTune()}catch(_){}
-if(window.__stopNote)try{window.__stopNote()}catch(_){}
-c.textContent=T.listenStop;SS.speak(u)},true);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopV()})})();
+
 })();
 </script>
 <style id="sp-css">
@@ -1069,7 +1057,7 @@ let cur=ls('ga_tool','song');if(ORDER.indexOf(cur)<0)cur='song';
 const css=document.createElement('style');css.textContent='.tp-bar{display:flex;gap:8px;flex-wrap:wrap;margin:.2rem 0 1rem}.tp-chip{border:1px solid #31506b;background:rgba(255,255,255,.04);color:#e6f0fa;border-radius:999px;padding:.55rem 1rem;font:inherit;font-weight:600;cursor:pointer;min-height:44px}.tp-chip.on{background:linear-gradient(135deg,#00d1ff,#6a5cff);border-color:transparent;color:#04121f}.tp-off{display:none!important}#toolsView .tl-grid>.panel[data-tool]:not(.tp-off){grid-column:1/-1}.tp-more{margin:.4rem 0}.tp-more summary{cursor:pointer;color:#8fd8ff;font-weight:600}@media(max-width:560px){.tp-chip{padding:.5rem .8rem;font-size:.92rem}}';document.head.appendChild(css);
 function kind(p){if(p.id==='spPanel')return'song';if(p.id==='nxPanel')return'note';if(p.id==='rhPanel')return'rhythm';if(p.querySelector('#tlTune'))return'tuner';if(p.querySelector('#tlMet'))return'metro';if(p.querySelector('#fqB'))return'quiz';if(p.querySelector('#chD'))return'chords';return null}
 function apply(){const v=document.getElementById('toolsView');if(!v)return;const grid=v.querySelector('.tl-grid');if(!grid)return;
-const have=new Set();grid.querySelectorAll(':scope > .panel').forEach(p=>{const k=kind(p);if(!k)return;have.add(k);p.dataset.tool=k;p.classList.toggle('tp-off',k!==cur)});
+const have=new Set();grid.querySelectorAll(':scope > .panel').forEach(p=>{const k=kind(p);if(!k)return;have.add(k);p.dataset.tool=k;try{window.__tvInject&&window.__tvInject(p,k)}catch(e){}p.classList.toggle('tp-off',k!==cur)});
 const eff=have.has(cur)?cur:(ORDER.find(k=>have.has(k))||cur);grid.querySelectorAll(':scope > .panel[data-tool]').forEach(p=>p.classList.toggle('tp-off',p.dataset.tool!==eff));
 let bar=document.getElementById('tpBar');
 if(!bar||bar.dataset.lang!==L()){if(bar)bar.remove();bar=document.createElement('div');bar.id='tpBar';bar.className='tp-bar';bar.dataset.lang=L();bar.setAttribute('role','tablist');bar.setAttribute('aria-label',t('aria'));
@@ -1081,6 +1069,54 @@ let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;apply()})}
 const v=document.getElementById('toolsView');if(v){new MutationObserver(sched).observe(v,{childList:true,subtree:true})}
 apply();setTimeout(apply,400);
 const _r=renderAll;renderAll=function(){_r();sched()};
+})();
+</script>
+
+<script id="tools-voice">
+(function(){
+const SS=window.speechSynthesis;
+const L=()=>{try{return lg()==='en'?'en':'fr'}catch(e){return 'fr'}};
+const SC={fr:{
+note:"Alors, on va jouer une note ensemble. Regarde en haut : une note s’affiche, en bleu. Sur le schéma de gauche, je te montre où poser ton doigt sur le manche. Et à droite, c’est la corde que tu dois pincer. Quand tu es prêt, tu appuies sur Démarrer, et tu joues cette note, pas trop loin du micro. Si c’est la bonne, ça devient vert, et la suivante arrive. Et si tu te trompes, pas de souci : je te dis ce que j’entends, et tu réessaies. Une petite chose : si la même note revient deux fois de suite, tu la joues deux fois.",
+tuner:"Ici, c’est l’accordeur. Tu appuies sur Démarrer, et tu joues une corde à vide, c’est-à-dire sans poser de doigt. Moi, j’écoute si elle est trop grave ou trop aiguë. Tu tournes alors doucement la mécanique, et dès que c’est juste, c’est accordé. Et tu fais pareil pour chacune des six cordes.",
+metro:"Le métronome te donne le tempo, avec un clic bien régulier. Le chiffre, c’est le nombre de clics par minute. Pour débuter, choisis un tempo tranquille, autour de soixante. Et tu accélères petit à petit, seulement quand ça devient facile.",
+song:"Ici, tu joues un vrai morceau sur le manche. La case bleue, c’est la note à jouer maintenant, et les cases violettes, ce sont les suivantes. Tu appuies sur Lecture, et tu joues en même temps que l’appli. Si c’est trop rapide, ralentis le tempo, ou travaille une seule mesure à la fois. Et si tu préfères, avec le micro, le morceau t’attend à chaque note.",
+rhythm:"Cet exercice sert à jouer pile sur le temps. Tu vas entendre un clic : d’abord quatre temps pour te préparer, puis tu joues une note, ou un accord, sur chaque clic. Si tu peux, mets un casque, comme ça le micro n’entend pas le clic. À la fin, je te dis si tu étais plutôt en avance, en retard, ou pile dessus.",
+quiz:"Dans cet exercice, tu cherches une note sur le manche. Je te donne un nom de note et une corde, et toi, tu touches la bonne case. La colonne grise, à gauche, te rappelle le nom de la corde à vide. Et pense à la case douze : elle redonne la même note que la corde à vide.",
+chords:"Ici, tu choisis un accord, et je te montre où poser tes doigts. Le chiffre dans chaque rond, c’est le doigt à utiliser : un pour l’index, deux pour le majeur, trois pour l’annulaire, quatre pour l’auriculaire. Un rond vide, c’est une corde à vide, et une croix, on ne la joue pas. Appuie sur Écouter pour entendre l’accord."},
+en:{
+note:"Right, let’s play a note together. Look at the top: a note shows up, in blue. On the left diagram, I show you where to put your finger on the neck. And on the right, that’s the string to pick. When you’re ready, press Start and play that note, not too far from the mic. If it’s the right one, it turns green and the next one comes up. And if you get it wrong, no problem: I tell you what I hear, and you try again. One little thing: if the same note comes back twice in a row, you play it twice.",
+tuner:"This is the tuner. Press Start and play an open string, so no finger on the neck. I listen to whether it’s too low or too high. Then you gently turn the tuning peg, and as soon as it says it’s right, you’re in tune. And you do the same for all six strings.",
+metro:"The metronome gives you the tempo, with a nice steady click. The number is how many clicks per minute. To start with, pick a relaxed tempo, around sixty. Then speed up little by little, only when it starts to feel easy.",
+song:"Here you play a real song on the neck. The blue fret is the note to play right now, and the purple ones are coming next. Press Play and play along with the app. If it’s too fast, slow the tempo down, or work on one bar at a time. And if you prefer, with the mic on, the song waits for you on every note.",
+rhythm:"This exercise is about playing right on the beat. You’ll hear a click: first four beats to get ready, then you play a note, or a chord, on every click. If you can, wear headphones, so the mic doesn’t pick up the click. At the end, I tell you whether you were a bit early, a bit late, or right on it.",
+quiz:"In this exercise, you look for a note on the neck. I give you a note name and a string, and you tap the right fret. The grey column on the left reminds you of the open string’s name. And remember fret twelve: it gives the same note as the open string.",
+chords:"Here you pick a chord, and I show you where to put your fingers. The number in each circle is the finger to use: one for the index, two for the middle, three for the ring, four for the little finger. An empty circle is an open string, and a cross means you don’t play it. Press Listen to hear the chord."}};
+const LB={fr:['🔊 Écouter l’explication','⏹ Arrêter la voix'],en:['🔊 Listen to the explanation','⏹ Stop the voice']};
+const ls=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+function voice(){const l=L();let v=[];try{v=SS.getVoices().filter(x=>String(x.lang).toLowerCase().replace('_','-').startsWith(l))}catch(e){}
+const sc=x=>(/natural|neural|premium|enhanced|online/i.test(x.name)?4:0)+(/google/i.test(x.name)?2:0)+(((l==='fr'&&/fr-fr/i.test(x.lang))||(l==='en'&&/en-(gb|us)/i.test(x.lang)))?1:0)-(/compact|espeak/i.test(x.name)?3:0);
+v=v.map((x,i)=>[x,i]).sort((a,b)=>sc(b[0])-sc(a[0])||a[1]-b[1]).map(p=>p[0]);const n=ls('ga_voice_'+l);return v.find(x=>x.name===n)||v[0]||null}
+let tok=0,curK=null;
+function labels(){document.querySelectorAll('.tp-say,#nxSay').forEach(b=>{const k=b.dataset.k||'note';b.textContent=LB[L()][k===curK?1:0]})}
+function stopAll(){tok++;curK=null;try{SS&&SS.cancel()}catch(e){}labels()}
+window.__stopSay=stopAll;window.__nxStopVoice=stopAll;
+function chunks(tx){const ss=tx.match(/\S.*?[.!?…:](?=\s|$)|\S.*$/g)||[tx],out=[];let c='';ss.forEach(x=>{x=x.trim();if(c&&(c+' '+x).length>170){out.push(c);c=x}else c=c?c+' '+x:x});if(c)out.push(c);return out}
+function speak(k){stopAll();if(!SS)return;
+try{window.__stopTune&&window.__stopTune();window.__stopNote&&window.__stopNote();window.__stopMet&&window.__stopMet();window.__stopTune&&window.__stopTune()}catch(e){}
+const my=++tok;curK=k;labels();const q=chunks((SC[L()]||SC.fr)[k]),v=voice();let i=0;
+const go=()=>{if(my!==tok)return;if(i>=q.length){curK=null;labels();return}
+const tx=q[i++],u=new SpeechSynthesisUtterance(tx);u.lang=L()==='en'?'en-US':'fr-FR';if(v){u.voice=v;if(v.lang)u.lang=v.lang}
+u.rate=1;u.pitch=(/\?\s*$/.test(tx)?1.04:1);
+u.onend=()=>{if(my===tok)setTimeout(go,i>=q.length?0:140)};u.onerror=()=>{if(my===tok){curK=null;labels()}};SS.speak(u)};go()}
+document.addEventListener('click',e=>{const c=e.target&&e.target.closest?e.target.closest('.tp-say,#nxSay'):null;
+if(c){e.stopImmediatePropagation();const k=c.dataset.k||'note';if(curK===k)stopAll();else speak(k);return}
+if(e.target.closest&&e.target.closest('.nav,.tp-chip,#nxGo'))stopAll()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll()});
+window.__tvInject=function(p,k){if(!p||!SC.fr[k]||k==='note')return;if(p.querySelector('.tp-say'))return;const h=p.querySelector('h3');if(!h)return;
+const b=document.createElement('button');b.type='button';b.className='tl-btn tp-say';b.dataset.k=k;b.textContent=LB[L()][curK===k?1:0];h.after(b)};
+const nx=document.getElementById('nxSay');if(nx)nx.dataset.k='note';
+const css=document.createElement('style');css.textContent='.tp-say{margin:2px 0 10px;min-height:44px}body.fq-lock .tp-say,#spPanel.sp-full .tp-say{display:none}';document.head.appendChild(css);
 })();
 </script>
 
@@ -1321,8 +1357,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V68'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V68'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V69'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V69'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
