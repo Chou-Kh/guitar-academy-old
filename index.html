@@ -1415,10 +1415,65 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V88'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V88'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V89'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V89'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
+})();
+</script>
+<script id="level-test">
+/* Test de niveau : 6 questions, une par écran. Résultat = niveau conseillé + leçon de départ (modifiable à tout moment). */
+(function(){
+const L=()=>typeof language!=='undefined'?language:'fr';
+const TX={
+fr:{card:'Pas sûr par où commencer ?',cardTxt:'Réponds à 6 questions courtes (1 minute) : je te conseille le bon niveau.',go:'Faire le test',again:'Refaire le test',mine:'Ton niveau conseillé',start:'Commencer par :',open:'Ouvrir cette leçon',title:'Test de niveau',q:'Question',of:'sur',close:'Fermer',back:'← Retour',res:'Ton niveau conseillé',prop:'Je te propose de commencer par :',free:'Tu peux changer quand tu veux : toutes les leçons restent visibles.',lock:'Cette leçon est réservée aux abonnés. Les {f} premières leçons sont gratuites : essaie-les en attendant.',tryFree:'Essayer une leçon gratuite',begin:'Commencer cette leçon',all:'Voir toutes les leçons',
+lv:{N1:'Débutant',N2:'Intermédiaire',N3:'Avancé',N4:'Expert'},
+Q:[
+{t:'Depuis combien de temps joues-tu de la guitare ?',o:[['Je n’ai jamais joué',0],['Quelques semaines',1],['Quelques mois',2],['Plus d’un an',3]]},
+{t:'Comment s’appelle la corde la plus grave de la guitare (la plus épaisse) ?',o:[['Mi',3],['La',0],['Sol',0],['Je ne sais pas',0]],k:1},
+{t:'Les accords : où en es-tu ?',o:[['Je n’en connais pas',0],['J’en connais quelques-uns, en cherchant',1],['Je joue les accords ouverts sans effort',2],['Je joue aussi les barrés facilement',3]]},
+{t:'Sur la corde de Mi grave, à quelle case se trouve la note La ?',o:[['Case 3',0],['Case 5',3],['Case 7',0],['Je ne sais pas',0]],k:1},
+{t:'La gamme pentatonique mineure, ça te dit quelque chose ?',o:[['Jamais entendu ce mot',0],['J’en ai entendu parler',1],['Je la joue sur une ou deux positions',2],['Je la joue sur tout le manche et j’improvise',3]]},
+{t:'Bends, legato, tapping, accords enrichis…',o:[['Jamais essayé',0],['J’essaie un peu',1],['Je les pratique régulièrement',2],['Je les maîtrise et je compose',3]]}
+]},
+en:{card:'Not sure where to start?',cardTxt:'Answer 6 short questions (1 minute) and I will suggest the right level.',go:'Take the test',again:'Take the test again',mine:'Your suggested level',start:'Start with:',open:'Open this lesson',title:'Level test',q:'Question',of:'of',close:'Close',back:'← Back',res:'Your suggested level',prop:'I suggest you start with:',free:'You can change whenever you like: all lessons stay visible.',lock:'This lesson is for subscribers. The first {f} lessons are free: try them in the meantime.',tryFree:'Try a free lesson',begin:'Start this lesson',all:'See all lessons',
+lv:{N1:'Beginner',N2:'Intermediate',N3:'Advanced',N4:'Expert'},
+Q:[
+{t:'How long have you been playing guitar?',o:[['I have never played',0],['A few weeks',1],['A few months',2],['More than a year',3]]},
+{t:'What is the name of the lowest (thickest) string of the guitar?',o:[['E',3],['A',0],['G',0],['I don’t know',0]],k:1},
+{t:'Chords: where are you?',o:[['I don’t know any',0],['I know a few, with some searching',1],['I play open chords easily',2],['I also play barre chords easily',3]]},
+{t:'On the low E string, at which fret is the note A?',o:[['Fret 3',0],['Fret 5',3],['Fret 7',0],['I don’t know',0]],k:1},
+{t:'Does the minor pentatonic scale ring a bell?',o:[['Never heard of it',0],['I have heard of it',1],['I play it in one or two positions',2],['I play it all over the neck and improvise',3]]},
+{t:'Bends, legato, tapping, extended chords…',o:[['Never tried',0],['I am trying a little',1],['I practise them regularly',2],['I master them and I compose',3]]}
+]}};
+const T=()=>TX[L()]||TX.fr,$=id=>document.getElementById(id);
+const ls=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const css=document.createElement('style');css.textContent='#lvCard{margin:14px 0}#lvCard h3{margin:0 0 6px}#lvCard p{margin:.3rem 0}.lv-ov{position:fixed;inset:0;z-index:9999;background:rgba(4,10,22,.97);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}.lv-box{width:100%;max-width:520px}.lv-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#9fb6cc;font-size:.95rem}.lv-dots{display:flex;gap:6px;margin:6px 0 14px}.lv-dots i{flex:1;height:6px;border-radius:3px;background:#17293a}.lv-dots i.on{background:#00d1ff}.lv-q{font-size:1.35rem;font-weight:700;margin:6px 0 14px;line-height:1.3}.lv-a{display:block;width:100%;min-height:56px;margin:9px 0;padding:12px 16px;border-radius:14px;border:2px solid #31506b;background:#12304a;color:#fff;font-size:1.05rem;text-align:left;cursor:pointer}.lv-a:active,.lv-a:hover{border-color:#00d1ff;background:#17406a}.lv-res h2{margin:.2rem 0}.lv-big{font-size:2rem;font-weight:800;color:#00d1ff;margin:.3rem 0}.lv-note{color:#9fb6cc;font-size:.9rem;margin-top:12px}';document.head.appendChild(css);
+let step=0,pts=[],ov=null;
+function lessonOf(l){return typeof lessons!=='undefined'?lessons.find(x=>x.id===l+'-L01'):null}
+function FREEN(){const c=window.GUITAR_ACADEMY_PRICING||{};return Number.isFinite(c.freeLessons)?c.freeLessons:5}
+function locked(les){try{return lessons.findIndex(x=>x.id===les.id)>=FREEN()}catch(e){return false}}
+function ttl(les){try{return typeof titleOf==='function'?titleOf(les):les.title}catch(e){return les.title}}
+function compute(){const tot=pts.reduce((a,b)=>a+b,0);let lv=tot<=4?'N1':tot<=9?'N2':tot<=14?'N3':'N4';
+if(pts[0]===0)lv='N1';const q=TX.fr.Q;if(pts[1]===0&&pts[3]===0&&(lv==='N3'||lv==='N4'))lv='N2';return lv}
+function card(){const old=$('lvCard');if(old)old.remove();const h=document.querySelector('#homeView .hero');if(!h)return;const r=ls('ga_level'),x=T(),d=document.createElement('div');d.className='panel';d.id='lvCard';
+let les=r&&lessonOf(r.lvl);
+d.innerHTML=r&&les?`<h3>${x.mine} : <span style="color:#00d1ff">${r.lvl} — ${x.lv[r.lvl]}</span></h3><p>${x.start} <b>${ttl(les)}</b></p>${locked(les)?'<p class="tl-muted">'+x.lock.replace('{f}',FREEN())+'</p>':''}<div class="tl-row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="action" id="lvOpen" type="button">${x.open}</button><button class="secondary" id="lvAgain" type="button">${x.again}</button></div>`
+:`<h3>${x.card}</h3><p>${x.cardTxt}</p><div style="margin-top:8px"><button class="action" id="lvGo" type="button">${x.go}</button></div>`;
+h.after(d);const g=$('lvGo');if(g)g.onclick=begin;const a=$('lvAgain');if(a)a.onclick=begin;const o=$('lvOpen');if(o)o.onclick=()=>{try{openLesson(les.id)}catch(e){}}}
+function close(){if(ov){ov.remove();ov=null}}
+function begin(){step=0;pts=[];close();ov=document.createElement('div');ov.className='lv-ov';ov.id='lvOv';document.body.appendChild(ov);draw()}
+function draw(){const x=T(),Q=x.Q;if(step>=Q.length)return result();const q=Q[step];
+ov.innerHTML=`<div class="lv-box"><div class="lv-top"><span>${x.title} · ${x.q} ${step+1} ${x.of} ${Q.length}</span><button class="secondary" id="lvX" type="button">${x.close}</button></div><div class="lv-dots">${Q.map((_,i)=>'<i class="'+(i<=step?'on':'')+'"></i>').join('')}</div><div class="lv-q">${q.t}</div>${q.o.map((o,i)=>`<button class="lv-a" type="button" data-i="${i}">${o[0]}</button>`).join('')}${step>0?`<button class="secondary" id="lvB" type="button" style="margin-top:8px">${x.back}</button>`:''}</div>`;
+ov.querySelectorAll('.lv-a').forEach(b=>b.onclick=()=>{pts[step]=q.o[+b.dataset.i][1];step++;draw()});$('lvX').onclick=close;const bk=$('lvB');if(bk)bk.onclick=()=>{step--;draw()}}
+function result(){const x=T(),lv=compute(),les=lessonOf(lv);sv('ga_level',{lvl:lv,pts:pts.slice(),d:Date.now()});
+ov.innerHTML=`<div class="lv-box lv-res"><div class="lv-top"><span>${x.title}</span><button class="secondary" id="lvX" type="button">${x.close}</button></div><p>${x.res}</p><div class="lv-big">${lv} — ${x.lv[lv]}</div>${les?`<p>${x.prop}</p><p><b>${ttl(les)}</b></p>${locked(les)?'<p class="lv-note" style="margin:6px 0 12px">'+x.lock.replace('{f}',FREEN())+'</p>':''}<button class="lv-a" id="lvBegin" type="button" style="text-align:center;background:linear-gradient(90deg,#0a84ff,#6a3df0);border-color:transparent;font-weight:700">${locked(les)?x.tryFree:x.begin}</button>`:''}<button class="lv-a" id="lvAll" type="button" style="text-align:center">${x.all}</button><p class="lv-note">${x.free}</p></div>`;
+$('lvX').onclick=()=>{close();card()};const b=$('lvBegin');if(b)b.onclick=()=>{close();card();try{openLesson(locked(les)?lessons[0].id:les.id)}catch(e){}};
+$('lvAll').onclick=()=>{close();card();try{const n=document.querySelector('.nav[data-view=catalog]');if(n)n.click()}catch(e){}}}
+window.__lv={compute:()=>compute(),set:a=>{pts=a.slice()},card};
+const _r=renderAll;renderAll=function(){_r.apply(this,arguments);try{card()}catch(e){}};
+try{card()}catch(e){}
 })();
 </script>
 </body></html>
