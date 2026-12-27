@@ -1415,8 +1415,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V90'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V90'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V91'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V91'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
@@ -1490,20 +1490,22 @@ lv:{N1:'Beginner',N2:'Intermediate',N3:'Advanced',N4:'Expert'},next:'Next lesson
 const T=()=>TX[L()]||TX.fr;
 const css=document.createElement('style');css.textContent='.ch-box{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9998;width:min(440px,calc(100% - 24px));background:linear-gradient(135deg,#0d3b2e,#0e2c55);border:2px solid #2ecc71;border-radius:16px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.55);animation:chUp .35s ease-out}.ch-box .ch-e{font-size:2rem;line-height:1}.ch-box .ch-m{font-size:1.15rem;font-weight:700;margin:6px 0 4px;line-height:1.35}.ch-box .ch-c{color:#9fe3bd;font-size:.9rem;margin-bottom:10px}.ch-box .ch-b{display:flex;gap:8px;flex-wrap:wrap}@keyframes chUp{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}';document.head.appendChild(css);
 function FREEN(){const c=window.GUITAR_ACADEMY_PRICING||{};return Number.isFinite(c.freeLessons)?c.freeLessons:5}
-function pick(id){try{const x=T(),n=completed.length,les=lessons.find(l=>l.id===id),lv=les&&les.level;
+function pick(id,dn){try{const x=T(),n=dn||completed.length,les=lessons.find(l=>l.id===id),lv=les&&les.level;
 if(n>=48)return x.all;
-const same=lessons.filter(l=>l.level===lv);if(same.length&&same.every(l=>completed.includes(l.id)))return x.levelDone.replace('{lv}',x.lv[lv]||lv);
+const same=lessons.filter(l=>l.level===lv);if(!dn&&same.length&&same.every(l=>completed.includes(l.id)))return x.levelDone.replace('{lv}',x.lv[lv]||lv);
 if(n===1)return x.first;if(n===24)return x.half.replace('{n}',n);
 return x.pool[(n*5+id.length)%x.pool.length].replace('{n}',n)}catch(e){return null}}
-function show(id){try{const old=document.getElementById('chBox');if(old)old.remove();const m=pick(id);if(!m)return;const x=T(),i=lessons.findIndex(l=>l.id===id),nx=lessons[i+1],ok=nx&&i+1<FREEN();
+function show(id,dn){try{const old=document.getElementById('chBox');if(old)old.remove();const m=pick(id,dn);if(!m)return;const x=T(),i=lessons.findIndex(l=>l.id===id),nx=lessons[i+1],ok=nx&&i+1<FREEN();
 const d=document.createElement('div');d.className='ch-box';d.id='chBox';d.setAttribute('role','status');
-d.innerHTML=`<div class="ch-e">🎉</div><div class="ch-m">${m}</div><div class="ch-c">${x.count.replace('{n}',completed.length)}</div><div class="ch-b">${ok?'<button class="action" id="chNext" type="button">'+x.next+'</button>':''}<button class="secondary" id="chX" type="button">${x.close}</button></div>`;
+d.innerHTML=`<div class="ch-e">🎉</div><div class="ch-m">${m}</div><div class="ch-c">${x.count.replace('{n}',dn||completed.length)}</div><div class="ch-b">${ok?'<button class="action" id="chNext" type="button">'+x.next+'</button>':''}<button class="secondary" id="chX" type="button">${x.close}</button></div>`;
 document.body.appendChild(d);document.getElementById('chX').onclick=()=>d.remove();const b=document.getElementById('chNext');if(b)b.onclick=()=>{d.remove();try{openLesson(nx.id)}catch(e){}};
 setTimeout(()=>{if(d.isConnected)d.remove()},20000)}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('#completeBtn'):null;if(!b)return;let id;try{id=current.id;if(completed.includes(id))return}catch(x){return}
 setTimeout(()=>show(id),350)},true);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.nav'))try{document.getElementById('chBox')&&document.getElementById('chBox').remove()}catch(x){}},true);
 window.__cheer={show,pick};
+/* Aperçu : ouvrir le site avec ?cheer=1 (ou 2, 3…) pour voir un message sans valider de leçon */
+try{const mm=/[?&]cheer=(\d+)/.exec(location.search);if(mm){const nn=Math.max(1,+mm[1]||1);const iv=setInterval(()=>{if(!document.body.classList.contains('gated')&&typeof lessons!=='undefined'&&lessons.length){clearInterval(iv);setTimeout(()=>show(lessons[0].id,nn),600)}},800);setTimeout(()=>clearInterval(iv),60000)}}catch(e){}
 })();
 </script>
 </body></html>
