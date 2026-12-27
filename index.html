@@ -1415,8 +1415,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V93'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V93'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V94'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V94'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
@@ -1506,6 +1506,35 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.na
 window.__cheer={show,pick};
 /* Aperçu : ouvrir le site avec ?cheer=1 (ou 2, 3…) pour voir un message sans valider de leçon */
 try{const mm=/[?&]cheer=(\d+)/.exec(location.search);if(mm){const nn=Math.max(1,+mm[1]||1);const iv=setInterval(()=>{if(!document.body.classList.contains('gated')&&typeof lessons!=='undefined'&&lessons.length){clearInterval(iv);setTimeout(()=>show(lessons[0].id,nn),600)}},800);setTimeout(()=>clearInterval(iv),60000)}}catch(e){}
+})();
+</script>
+<script id="about">
+/* Page « À propos » : lien discret en bas de la page d'accueil du site et de l'application. */
+(function(){
+const L=()=>typeof language!=='undefined'?language:'fr';
+const TX={
+fr:{link:'À propos',title:'À propos de Riff Octav',intro:'Riff Octav est une méthode pour apprendre la guitare électrique, pas à pas, à ton rythme.',
+h1:'Ce que tu y trouves',l1:['48 leçons en 4 niveaux, de Débutant à Expert','Un test de niveau pour savoir par où commencer','Des outils intégrés : accordeur, métronome, morceaux, quiz du manche, accords','Des exercices qui t’écoutent avec le micro et te disent si tu es juste','Un coach qui t’encourage à chaque leçon','Ta progression sauvegardée sur tous tes appareils'],
+h2:'Notre idée',p2:'Jouer d’abord, comprendre ensuite. Peu de théorie à la fois, beaucoup de pratique, et des retours simples pour savoir si tu progresses.',
+h3:'Ta vie privée',p3:'Le micro sert uniquement pendant les exercices. Le son est analysé sur ton appareil : il n’est ni enregistré ni envoyé.',
+h4:'Nous contacter',c:'Une question, une idée, un problème ? Écris-nous :',close:'Fermer'},
+en:{link:'About',title:'About Riff Octav',intro:'Riff Octav is a method to learn electric guitar, step by step, at your own pace.',
+h1:'What you get',l1:['48 lessons in 4 levels, from Beginner to Expert','A level test to know where to start','Built-in tools: tuner, metronome, songs, fretboard quiz, chords','Exercises that listen through your microphone and tell you if you are right','A coach who encourages you after every lesson','Your progress saved on all your devices'],
+h2:'Our idea',p2:'Play first, understand later. A little theory at a time, plenty of practice, and simple feedback so you can see you are improving.',
+h3:'Your privacy',p3:'The microphone is only used during exercises. The sound is analysed on your device: it is neither recorded nor sent anywhere.',
+h4:'Contact us',c:'A question, an idea, a problem? Write to us:',close:'Close'}};
+const T=()=>TX[L()]||TX.fr;
+const css=document.createElement('style');css.textContent='.ab-link{background:none;border:0;color:#7fc8ff;text-decoration:underline;cursor:pointer;font:inherit;padding:6px 0;margin-left:10px}.ab-ov{position:fixed;inset:0;z-index:10000;background:#040a16;overflow:auto;display:flex;justify-content:center;padding:18px 14px}.ab-box{width:100%;max-width:640px;align-self:flex-start}.ab-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.ab-box h2{font-size:1.7rem;margin:6px 0}.ab-box h3{margin:22px 0 6px;color:#00d1ff}.ab-box p,.ab-box li{line-height:1.55;font-size:1.05rem}.ab-box ul{padding-left:20px;margin:4px 0}.ab-box a{color:#7fc8ff}';document.head.appendChild(css);
+function email(){const c=window.GUITAR_ACADEMY_PRICING||{};return typeof c.contactEmail==='string'&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.contactEmail)?c.contactEmail:''}
+function open(){const x=T(),e=email();const o=document.createElement('div');o.className='ab-ov';o.id='abOv';
+o.innerHTML=`<div class="ab-box"><div class="ab-top"><span class="brand">🎸 RIFF <b>OCTAV</b></span><button class="secondary" id="abX" type="button">${x.close}</button></div><h2>${x.title}</h2><p>${x.intro}</p><h3>${x.h1}</h3><ul>${x.l1.map(i=>'<li>'+i+'</li>').join('')}</ul><h3>${x.h2}</h3><p>${x.p2}</p><h3>${x.h3}</h3><p>${x.p3}</p>${e?'<h3>'+x.h4+'</h3><p>'+x.c+' <a href="mailto:'+e+'">'+e+'</a></p>':''}<div style="margin-top:22px"><button class="action" id="abX2" type="button">${x.close}</button></div></div>`;
+document.body.appendChild(o);const c=()=>o.remove();document.getElementById('abX').onclick=c;document.getElementById('abX2').onclick=c;document.addEventListener('keydown',function k(ev){if(ev.key==='Escape'){c();document.removeEventListener('keydown',k)}})}
+function mount(){const x=T();document.querySelectorAll('.ab-link').forEach(b=>b.remove());
+[document.getElementById('lFoot'),document.getElementById('footerText')].forEach(el=>{if(!el)return;const b=document.createElement('button');b.type='button';b.className='ab-link';b.textContent=x.link;b.onclick=open;el.after(b)})}
+const _r=renderAll;renderAll=function(){_r.apply(this,arguments);try{mount()}catch(e){}};
+document.addEventListener('change',e=>{if(e.target&&(e.target.id==='languageSelect'||e.target.id==='lLang'))setTimeout(()=>{try{mount()}catch(x){}},50)},true);
+try{mount()}catch(e){}
+window.__about={open,mount};
 })();
 </script>
 </body></html>
