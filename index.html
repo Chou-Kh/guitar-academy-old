@@ -505,15 +505,15 @@ root.querySelectorAll('h1,h2,h3,p,li,figcaption').forEach(e=>{if(e.closest('.tl-
 let t=e.textContent.replace(/\s+/g,' ').replace(/[🖼🎯✅📌]/g,'').trim();if(t.length>1)out.push(t)});
 const chunks=[];out.forEach(t=>{(t.match(/\S.*?[.!?…](?=\s|$)|\S.*$/g)||[t]).forEach(x=>{x=x.trim();if(x){chunks.push(x);PZ.push(150)}})});return chunks}
 function ui(){if(!bar)return;bar.querySelector('.a-main').textContent=playing?(paused?tt('resume'):tt('pause')):tt('btn');bar.querySelector('.a-stop').hidden=!playing}
-function next(tk){if(tk!==token)return;if(idx>=queue.length){playing=false;paused=false;ui();return}
+function next(tk){if(tk!==token)return;if(idx>=queue.length){playing=false;paused=false;ui();try{window.__voiceKick&&window.__voiceKick(false)}catch(e){}return}
 const k=idx++;const tx=queue[k];const u=new SpeechSynthesisUtterance(tx);u.lang=language==='en'?'en-US':'fr-FR';const v=voice();if(v){u.voice=v;if(v.lang)u.lang=v.lang}
-const vr=[1,1.01,0.99][k%3],vp=[1,1.02,0.985][k%3];u.rate=rate*vr*(/!\s*$/.test(tx)?1.04:1);u.pitch=vp+(/\?\s*$/.test(tx)?0.06:0);
+const vr=[1,1.01,0.99][k%3],vp=[1,1.02,0.985][k%3];u.volume=1;u.rate=rate*vr*(/!\s*$/.test(tx)?1.04:1);u.pitch=vp+(/\?\s*$/.test(tx)?0.06:0);
 u.onend=()=>{if(tk===token)setTimeout(()=>next(tk),PZ[k]||240)};u.onerror=()=>{if(tk===token){playing=false;ui()}};SS.speak(u)}
-function stop(){token++;if(au){try{au.pause()}catch(e){}au=null}try{SS.cancel()}catch(e){}playing=false;paused=false;ui()}
+function stop(){token++;try{window.__voiceKick&&window.__voiceKick(false)}catch(e){}if(au){try{au.pause()}catch(e){}au=null}try{SS.cancel()}catch(e){}playing=false;paused=false;ui()}
 function playFile(){const a=new Audio(fileUrl);au=a;a.playbackRate=frate();a.onended=()=>{if(au===a){au=null;playing=false;paused=false;ui()}};a.onerror=()=>{if(au===a){au=null;fileUrl=null;start()}};playing=true;paused=false;ui();const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(au===a){au=null;playing=false;ui()}})}
 function checkFile(){fileUrl=null;try{fillVoices()}catch(e){}if(typeof current==='undefined'||!current)return;const id=current.id,lg=language==='en'?'en':'fr',u='assets/audio/'+lg+'/'+id+'.mp3';
 try{fetch(u,{method:'HEAD'}).then(r=>{if(r.ok&&current&&current.id===id&&(language==='en'?'en':'fr')===lg){fileUrl=u;if(bar){const v=bar.querySelector('.a-voice');if(v)v.parentElement.hidden=true}}}).catch(()=>{})}catch(e){}}
-function start(){stop();if(fileUrl)return playFile();queue=textOf();idx=0;playing=true;paused=false;ui();next(token)}
+function start(){stop();try{window.__voiceKick&&window.__voiceKick(true)}catch(e){}if(fileUrl)return playFile();queue=textOf();idx=0;playing=true;paused=false;ui();next(token)}
 function toggle(){if(!playing)return start();if(au){if(paused){au.play();paused=false}else{au.pause();paused=true}ui();return}if(paused){SS.resume();paused=false}else{SS.pause();paused=true}ui()}
 function fillVoices(){if(!bar)return;const sel=bar.querySelector('.a-voice');if(!sel)return;const v=vlist(),cur=voice();sel.innerHTML=v.map(x=>`<option value="${x.name.replace(/"/g,'&quot;')}"${cur&&cur.name===x.name?' selected':''}>${x.name.replace(/Microsoft\s+/,'').replace(/\s*-\s*(French|English).*$/,'')}</option>`).join('');sel.parentElement.hidden=v.length<2}
 function mount(){const d=document.querySelector('#lessonDetail');if(!d)return;stop();const old=d.querySelector('.tl-audio');if(old)old.remove();bar=null;if(!getScript())return;
@@ -1092,6 +1092,12 @@ song:"Here you play a real song on the neck. The blue fret is the note to play r
 rhythm:"This exercise is about playing right on the beat. You’ll hear a click: first four beats to get ready, then you play a note, or a chord, on every click. If you can, wear headphones, so the mic doesn’t pick up the click. At the end, I tell you whether you were a bit early, a bit late, or right on it.",
 quiz:"In this exercise, you look for a note on the neck. I give you a note name and a string, and you tap the right fret. The grey column on the left reminds you of the open string’s name. And remember fret twelve: it gives the same note as the open string.",
 chords:"Here you pick a chord, and I show you where to put your fingers. The number in each circle is the finger to use: one for the index, two for the middle, three for the ring, four for the little finger. An empty circle is an open string, and a cross means you don’t play it. Press Listen to hear the chord."}};
+/* iPhone : la voix est coupée en mode silencieux ; une boucle audio muette active le canal « média » pendant que la voix parle */
+let kA=null;
+window.__voiceKick=function(on){try{if(on){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+if(!kA){const n=800,b=new Uint8Array(44+n*2),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)},u32=(o,v)=>{b[o]=v&255;b[o+1]=v>>8&255;b[o+2]=v>>16&255;b[o+3]=v>>24&255};w(0,'RIFF');u32(4,36+n*2);w(8,'WAVEfmt ');u32(16,16);b[20]=1;b[22]=1;u32(24,8000);u32(28,16000);b[32]=2;b[34]=16;w(36,'data');u32(40,n*2);
+kA=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));kA.loop=true;kA.setAttribute('playsinline','')}
+const pr=kA.play();if(pr&&pr.catch)pr.catch(()=>{})}else if(kA){kA.pause()}}catch(e){}};
 const LB={fr:['🔊 Écouter l’explication','⏹ Arrêter la voix'],en:['🔊 Listen to the explanation','⏹ Stop the voice']};
 const ls=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 function voice(){const l=L();let v=[];try{v=SS.getVoices().filter(x=>String(x.lang).toLowerCase().replace('_','-').startsWith(l))}catch(e){}
@@ -1099,15 +1105,15 @@ const sc=x=>(/natural|neural|premium|enhanced|online/i.test(x.name)?4:0)+(/googl
 v=v.map((x,i)=>[x,i]).sort((a,b)=>sc(b[0])-sc(a[0])||a[1]-b[1]).map(p=>p[0]);const n=ls('ga_voice_'+l);return v.find(x=>x.name===n)||v[0]||null}
 let tok=0,curK=null;
 function labels(){document.querySelectorAll('.tp-say,#nxSay').forEach(b=>{const k=b.dataset.k||'note';b.textContent=LB[L()][k===curK?1:0]})}
-function stopAll(){tok++;curK=null;try{SS&&SS.cancel()}catch(e){}labels()}
+function stopAll(){tok++;curK=null;window.__voiceKick(false);try{SS&&SS.cancel()}catch(e){}labels()}
 window.__stopSay=stopAll;window.__nxStopVoice=stopAll;
 function chunks(tx){const ss=tx.match(/\S.*?[.!?…:](?=\s|$)|\S.*$/g)||[tx],out=[];let c='';ss.forEach(x=>{x=x.trim();if(c&&(c+' '+x).length>170){out.push(c);c=x}else c=c?c+' '+x:x});if(c)out.push(c);return out}
-function speak(k){stopAll();if(!SS)return;
+function speak(k){stopAll();if(!SS)return;window.__voiceKick(true);
 try{window.__stopTune&&window.__stopTune();window.__stopNote&&window.__stopNote();window.__stopMet&&window.__stopMet();window.__stopTune&&window.__stopTune()}catch(e){}
 const my=++tok;curK=k;labels();const q=chunks((SC[L()]||SC.fr)[k]),v=voice();let i=0;
-const go=()=>{if(my!==tok)return;if(i>=q.length){curK=null;labels();return}
+const go=()=>{if(my!==tok)return;if(i>=q.length){curK=null;labels();window.__voiceKick(false);return}
 const tx=q[i++],u=new SpeechSynthesisUtterance(tx);u.lang=L()==='en'?'en-US':'fr-FR';if(v){u.voice=v;if(v.lang)u.lang=v.lang}
-u.rate=1;u.pitch=(/\?\s*$/.test(tx)?1.04:1);
+u.rate=1;u.volume=1;u.pitch=(/\?\s*$/.test(tx)?1.04:1);
 u.onend=()=>{if(my===tok)setTimeout(go,i>=q.length?0:140)};u.onerror=()=>{if(my===tok){curK=null;labels()}};SS.speak(u)};go()}
 document.addEventListener('click',e=>{const c=e.target&&e.target.closest?e.target.closest('.tp-say,#nxSay'):null;
 if(c){e.stopImmediatePropagation();const k=c.dataset.k||'note';if(curK===k)stopAll();else speak(k);return}
@@ -1357,8 +1363,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V69'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V69'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V70'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V70'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
