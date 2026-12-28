@@ -1422,8 +1422,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V101'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V101'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V102'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V102'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
@@ -1690,12 +1690,18 @@ function openPdf(name,a){
  const old=a.parentNode&&a.parentNode.querySelector('.rl-pdfmsg');if(old)old.remove();
  if(!supabaseClient||!authUser){pdfMsg(a,'pdfDenied');return}
  let w=null;try{w=window.open('','_blank')}catch(e){}
+ const bye=()=>{if(w)try{w.close()}catch(e){}};
+ const fail=(k,em)=>{bye();pdfMsg(a,k);const n=a.parentNode&&a.parentNode.querySelector('.rl-pdfmsg');if(n&&em)n.textContent+=' ['+String(em).slice(0,100)+']'};
  let q;try{q=supabaseClient.storage.from('lesson-pdfs').createSignedUrl(name,120)}catch(e){q=Promise.resolve({error:e})}
  Promise.resolve(q).then(r=>{
   const u=r&&r.data&&r.data.signedUrl;
-  if(!u){if(w)try{w.close()}catch(e){};const em=String((r&&r.error&&(r.error.message||r.error.error||r.error.statusCode))||'?');pdfMsg(a,/not.?found|denied|policy|row/i.test(em)?'pdfDenied':'pdfFail');const n=a.parentNode&&a.parentNode.querySelector('.rl-pdfmsg');if(n)n.textContent+=' ['+em.slice(0,120)+']';return}
-  if(w)w.location.href=u;else window.location.href=u;
- }).catch(e=>{if(w)try{w.close()}catch(x){};pdfMsg(a,'pdfFail');const n=a.parentNode&&a.parentNode.querySelector('.rl-pdfmsg');if(n)n.textContent+=' ['+String(e&&e.message||e).slice(0,120)+']'});
+  if(!u){const em=String((r&&r.error&&(r.error.message||r.error.error))||'?');fail(/not.?found|denied|policy|row/i.test(em)?'pdfDenied':'pdfFail',em);return}
+  return fetch(u).then(x=>{if(!x.ok)throw new Error('HTTP '+x.status);return x.arrayBuffer()}).then(buf=>{
+   const b=new Blob([buf],{type:'application/pdf'}),bu=URL.createObjectURL(b);
+   if(w)w.location.href=bu;else window.location.href=bu;
+   setTimeout(()=>{try{URL.revokeObjectURL(bu)}catch(e){}},120000);
+  });
+ }).catch(e=>fail('pdfFail',e&&e.message||e));
 }
 function fixPdf(l){
  try{const a=document.querySelector('#lessonDetail a.action[href*="lessons/pdf"]');if(!a)return;
