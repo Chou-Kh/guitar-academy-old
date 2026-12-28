@@ -1422,8 +1422,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V99'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V99'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V100'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V100'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
@@ -1684,6 +1684,24 @@ fr:{load:'Chargement de la leçon…',signin:'Connecte-toi pour ouvrir cette le�
 en:{load:'Loading the lesson…',signin:'Sign in to open this lesson.',locked:'This lesson is for subscribers.',plans:'See the plans',back:'Back to the catalog',fail:'Could not load the lesson. Check your connection, then try again.',retry:'Try again'}};
 const T=()=>X[language==='en'?'en':'fr'];
 let seq=0;
+const PX={fr:{pdfFail:'Impossible d’ouvrir le PDF. Vérifie ta connexion, puis réessaie.',pdfDenied:'Ce PDF est réservé aux abonnés.'},en:{pdfFail:'Could not open the PDF. Check your connection, then try again.',pdfDenied:'This PDF is for subscribers.'}};
+function pdfMsg(a,k){let n=a.parentNode&&a.parentNode.querySelector('.rl-pdfmsg');if(!n){n=document.createElement('span');n.className='muted rl-pdfmsg';n.setAttribute('role','status');n.style.marginLeft='8px';a.after(n)}n.textContent=PX[language==='en'?'en':'fr'][k]}
+function openPdf(name,a){
+ const old=a.parentNode&&a.parentNode.querySelector('.rl-pdfmsg');if(old)old.remove();
+ if(!supabaseClient||!authUser){pdfMsg(a,'pdfDenied');return}
+ let w=null;try{w=window.open('','_blank')}catch(e){}
+ let q;try{q=supabaseClient.storage.from('lesson-pdfs').createSignedUrl(name,120)}catch(e){q=Promise.resolve({error:e})}
+ Promise.resolve(q).then(r=>{
+  const u=r&&r.data&&r.data.signedUrl;
+  if(!u){if(w)try{w.close()}catch(e){};pdfMsg(a,r&&r.error&&/not.?found|denied|policy|row/i.test(String(r.error.message||r.error))?'pdfDenied':'pdfFail');return}
+  if(w)w.location.href=u;else window.location.href=u;
+ }).catch(()=>{if(w)try{w.close()}catch(e){};pdfMsg(a,'pdfFail')});
+}
+function fixPdf(l){
+ try{const a=document.querySelector('#lessonDetail a.action[href*="lessons/pdf"]');if(!a)return;
+  const en=/_EN\.pdf/.test(a.getAttribute('href')||'');const name=l.id+(en?'_EN':'')+'.pdf';
+  a.removeAttribute('target');a.setAttribute('href','#');a.addEventListener('click',ev=>{ev.preventDefault();openPdf(name,a)})}catch(e){}
+}
 function box(html){show('detail');const d=document.getElementById('lessonDetail');if(d)d.innerHTML='<div class="panel" role="status">'+html+'</div>'}
 function wire(id){
  const b=document.getElementById('rlBack');if(b)b.onclick=()=>show('catalog');
@@ -1693,7 +1711,7 @@ function wire(id){
 const _o=openLesson;
 openLesson=function(id){
  const l=(lessons||[]).find(x=>x.id===id);
- if(!l||l.data)return _o.apply(this,arguments);
+ if(!l||l.data){const r=_o.apply(this,arguments);fixPdf(l);return r}
  const my=++seq,t=T();
  if(!supabaseClient||!authUser){box('<p>'+t.signin+'</p>');return}
  box('<p class="muted">'+t.load+'</p>');
@@ -1706,7 +1724,7 @@ openLesson=function(id){
   if(!row||!row.content){box('<p><b>'+T2.locked+'</b></p><p><button class="action" id="rlPlans">'+T2.plans+'</button> <button class="action" id="rlBack">'+T2.back+'</button></p>');wire(id);return}
   l.data=row.content;
   try{if(lessons.indexOf(l)>=(Number.isFinite((window.GUITAR_ACADEMY_PRICING||{}).freeLessons)?window.GUITAR_ACADEMY_PRICING.freeLessons:5))window.__serverSub=authUser&&authUser.id}catch(e){}
-  _o.call(window,id);
+  _o.call(window,id);fixPdf(l);
  }).catch(()=>{if(my!==seq)return;const T2=T();box('<p>'+T2.fail+'</p><p><button class="action" id="rlRetry">'+T2.retry+'</button></p>');wire(id)});
 };
 window.__remoteLessons={cached:()=>lessons.filter(l=>l.data).length};
