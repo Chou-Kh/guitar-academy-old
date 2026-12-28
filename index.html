@@ -1422,8 +1422,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V96'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V96'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V98'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V98'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
@@ -1504,7 +1504,7 @@ if(n===1)return x.first;if(n===24)return x.half.replace('{n}',n);
 return x.pool[(n*5+id.length)%x.pool.length].replace('{n}',n)}catch(e){return null}}
 function show(id,dn){try{const old=document.getElementById('chBox');if(old)old.remove();const ob=document.getElementById('chBg');if(ob)ob.remove();const m=pick(id,dn);if(!m)return;const x=T(),i=lessons.findIndex(l=>l.id===id),nx=lessons[i+1],ok=nx&&i+1<FREEN();
 const d=document.createElement('div');d.className='ch-box';d.id='chBox';d.setAttribute('role','status');
-d.innerHTML=`<div class="ch-e">🎉</div><div class="ch-m">${m}</div><div class="ch-c">${x.count.replace('{n}',dn||completed.length)}</div><div class="ch-b">${ok?'<button class="action" id="chNext" type="button">'+x.next+'</button>':''}<button class="secondary" id="chX" type="button">${x.close}</button></div>`;
+d.innerHTML=`<div class="ch-e">🎉</div><div class="ch-m">${m}</div><div class="ch-c">${x.count.replace('{n}',dn||completed.length)}</div>${(window.__streak&&window.__streak.cheerLine(dn||completed.length))||''}<div class="ch-b">${ok?'<button class="action" id="chNext" type="button">'+x.next+'</button>':''}<button class="secondary" id="chX" type="button">${x.close}</button></div>`;
 const bg=document.createElement('div');bg.className='ch-bg';bg.id='chBg';bg.innerHTML=Array.from({length:18},(_,k)=>'<i style="left:'+(Math.round(k*5.7+Math.random()*4))+'%;animation-duration:'+(4+Math.random()*4).toFixed(1)+'s;animation-delay:-'+(Math.random()*6).toFixed(1)+'s">'+['🎉','✨','🎸','⭐','🎶'][k%5]+'</i>').join('');document.body.appendChild(bg);document.body.appendChild(d);const rm=()=>{d.remove();bg.remove()};bg.onclick=rm;document.getElementById('chX').onclick=rm;const b=document.getElementById('chNext');if(b)b.onclick=()=>{rm();try{openLesson(nx.id)}catch(e){}};
 setTimeout(()=>{if(d.isConnected)rm()},45000)}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('#completeBtn'):null;if(!b)return;let id;try{id=current.id;if(completed.includes(id))return}catch(x){return}
@@ -1583,6 +1583,98 @@ window.__about={open,mount};
   var _r=renderAll;
   renderAll=function(){_r.apply(this,arguments);apply();};
   apply();
+})();
+</script>
+<script id="subscription">
+/* Page « Mon abonnement » : explique clairement comment résilier. Aucun paiement n'est actif. */
+(function(){
+const L=()=>typeof language!=='undefined'?language:'fr';
+const TX={
+fr:{link:'Mon abonnement',title:'Mon abonnement',
+st:'Ton accès aujourd’hui',stv:'Gratuit : les {n} premières leçons',
+note:'Les abonnements ne sont pas encore ouverts. Rien n’est prélevé.',
+hp:'Les prix prévus',pm:'{m} par mois',py:'{y} par an',tax:'Prix TTC. Tu choisiras mensuel ou annuel au moment de t’abonner.',
+hc:'Comment résilier',cs:['Ouvre cette page, « Mon abonnement ».','Appuie sur « Résilier mon abonnement ».','Confirme. C’est terminé.'],
+cp:'Tu gardes ton accès jusqu’à la fin de la période déjà payée. Il n’y a aucun frais et tu n’as rien à justifier. Aucun nouveau prélèvement n’aura lieu après la résiliation.',
+btn:'Aucun abonnement en cours',q:'Une question sur ton abonnement ? Écris-nous :',close:'Fermer'},
+en:{link:'My subscription',title:'My subscription',
+st:'Your access today',stv:'Free: the first {n} lessons',
+note:'Subscriptions are not open yet. Nothing is charged.',
+hp:'Planned prices',pm:'{m} per month',py:'{y} per year',tax:'Prices include VAT. You will pick monthly or yearly when you subscribe.',
+hc:'How to cancel',cs:['Open this page, “My subscription”.','Press “Cancel my subscription”.','Confirm. That’s it.'],
+cp:'You keep your access until the end of the period you already paid for. There are no fees and you do not need to give a reason. No new payment will be taken after you cancel.',
+btn:'No subscription in progress',q:'A question about your subscription? Write to us:',close:'Close'}};
+const T=()=>TX[L()]||TX.fr;
+const css=document.createElement('style');css.textContent='.sb-link{background:none;border:0;color:#7fc8ff;text-decoration:underline;cursor:pointer;font:inherit;padding:6px 0;margin-left:10px}.sb-card{background:#0d1a33;border:1px solid #31547c;border-radius:12px;padding:12px 14px;margin:10px 0}.sb-card b{color:#fff}.sb-ok{color:#8dff9c}.sb-steps{padding-left:22px;margin:6px 0}.sb-btn[disabled]{opacity:.55;cursor:not-allowed}';document.head.appendChild(css);
+function cfg(){return window.GUITAR_ACADEMY_PRICING||{}}
+function email(){const c=cfg();return typeof c.contactEmail==='string'&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.contactEmail)?c.contactEmail:''}
+function money(v){const n=Number(v);if(!isFinite(n))return '';try{return n.toLocaleString(L()==='en'?'en-GB':'fr-FR',{style:'currency',currency:cfg().currency||'EUR'})}catch(e){return n.toFixed(2)+' €'}}
+function open(){const x=T(),c=cfg(),e=email(),free=c.freeLessons||5;
+const m=money(c.monthly&&c.monthly.price),y=money(c.yearly&&c.yearly.price);
+const o=document.createElement('div');o.className='ab-ov';o.id='sbOv';
+o.innerHTML=`<div class="ab-box"><div class="ab-top"><span class="brand">🎸 RIFF <b>OCTAV</b></span><button class="secondary" id="sbX" type="button">${x.close}</button></div><h2>${x.title}</h2>
+<div class="sb-card"><div>${x.st}</div><b>${x.stv.replace('{n}',free)}</b></div>
+<p>${x.note}</p>
+${m&&y?`<h3>${x.hp}</h3><ul><li>${x.pm.replace('{m}','<b>'+m+'</b>')}</li><li>${x.py.replace('{y}','<b>'+y+'</b>')}</li></ul><p class="muted">${x.tax}</p>`:''}
+<h3>${x.hc}</h3><ol class="sb-steps">${x.cs.map(i=>'<li>'+i+'</li>').join('')}</ol><p>${x.cp}</p>
+<div style="margin:16px 0"><button class="action sb-btn" type="button" disabled>${x.btn}</button></div>
+${e?'<p>'+x.q+' <a href="mailto:'+e+'">'+e+'</a></p>':''}
+<div style="margin-top:22px"><button class="action" id="sbX2" type="button">${x.close}</button></div></div>`;
+document.body.appendChild(o);const cl=()=>o.remove();document.getElementById('sbX').onclick=cl;document.getElementById('sbX2').onclick=cl;document.addEventListener('keydown',function k(ev){if(ev.key==='Escape'){cl();document.removeEventListener('keydown',k)}})}
+function mount(){const x=T();document.querySelectorAll('.sb-link').forEach(b=>b.remove());
+const el=document.getElementById('footerText');if(!el)return;const b=document.createElement('button');b.type='button';b.className='sb-link';b.textContent=x.link;b.onclick=open;
+const n=el.nextElementSibling;(n&&n.classList&&n.classList.contains('ab-link')?n:el).after(b)}
+const _r=renderAll;renderAll=function(){_r.apply(this,arguments);try{mount()}catch(e){}};
+document.addEventListener('change',e=>{if(e.target&&(e.target.id==='languageSelect'||e.target.id==='lLang'))setTimeout(()=>{try{mount()}catch(x){}},80)},true);
+try{mount()}catch(e){}
+window.__sub={open,mount};
+})();
+</script>
+<script id="streak">
+/* B3 discret : série de jours + étoiles de palier. Aucune donnée envoyée : tout reste sur l'appareil. */
+(function(){
+const L=()=>typeof language!=='undefined'?language:'fr';
+const STARS=[5,12,24,36,48];
+const TX={
+fr:{d1:'jour de suite',dn:'jours de suite',home:'🔥 {s} · ⭐ {k} sur 5',homeS:'🔥 {s}',homeK:'⭐ {k} sur 5',
+ps:'🔥 Série : {s} (record : {b})',p0:'🔥 Série : aucune pour l’instant. Joue aujourd’hui pour la lancer.',
+pk:'⭐ Étoiles : {k} sur 5. Prochaine à {n} leçons validées.',pkAll:'⭐ Les 5 étoiles sont gagnées. Bravo !',
+note:'Un jour compte quand tu valides une leçon ou lances un exercice.',newStar:'⭐ Nouvelle étoile !',cs:'🔥 {s}'},
+en:{d1:'day in a row',dn:'days in a row',home:'🔥 {s} · ⭐ {k} of 5',homeS:'🔥 {s}',homeK:'⭐ {k} of 5',
+ps:'🔥 Streak: {s} (record: {b})',p0:'🔥 Streak: none yet. Play today to start one.',
+pk:'⭐ Stars: {k} of 5. Next one at {n} completed lessons.',pkAll:'⭐ All 5 stars earned. Well done!',
+note:'A day counts when you complete a lesson or start an exercise.',newStar:'⭐ New star!',cs:'🔥 {s}'}};
+const T=()=>TX[L()]||TX.fr;
+const KEY='ga_streak';
+function rd(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object')return {last:o.last||'',n:+o.n||0,best:+o.best||0}}catch(e){}return {last:'',n:0,best:0}}
+function wr(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function dkey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function gap(a,b){const pa=a.split('-'),pb=b.split('-');return Math.round((new Date(+pb[0],pb[1]-1,+pb[2])-new Date(+pa[0],pa[1]-1,+pa[2]))/864e5)}
+function cur(){const o=rd();if(!o.last)return 0;const g=gap(o.last,dkey());return g<=1?o.n:0}
+function days(n){const x=T();return n+' '+(n>1?x.dn:x.d1)}
+function mark(){try{const o=rd(),t=dkey();if(o.last===t)return;o.n=(o.last&&gap(o.last,t)===1)?o.n+1:1;o.last=t;if(o.n>o.best)o.best=o.n;wr(o);refresh()}catch(e){}}
+function nStars(n){return STARS.filter(v=>n>=v).length}
+function done(){try{return completed.length}catch(e){return 0}}
+function css(){const c=document.createElement('style');c.textContent='#sgLine{margin:8px 2px;color:#9fb6cc;font-size:1rem}#sgProg p{margin:.5rem 0}#sgProg .sg-n{font-size:.9rem}';document.head.appendChild(c)}
+function homeText(){const x=T(),s=cur(),k=nStars(done());if(s>=2&&k>0)return x.home.replace('{s}',days(s)).replace('{k}',k);if(s>=2)return x.homeS.replace('{s}',days(s));if(k>0)return x.homeK.replace('{k}',k);return ''}
+function refresh(){try{const x=T();
+let h=document.getElementById('sgLine');
+if(!h){const hero=document.querySelector('#homeView .hero');if(hero){h=document.createElement('div');h.id='sgLine';hero.before(h)}}
+if(h){const t=homeText();h.textContent=t;h.style.display=t?'':'none'}
+let p=document.getElementById('sgProg');
+if(!p){const lv=document.getElementById('progressLevels');if(lv){p=document.createElement('div');p.id='sgProg';lv.before(p)}}
+if(p){const o=rd(),s=cur(),k=nStars(done()),nx=STARS.find(v=>done()<v);
+p.innerHTML='<p>'+(s>0?x.ps.replace('{s}',days(s)).replace('{b}',o.best):x.p0)+'</p><p>'+(nx?x.pk.replace('{k}',k).replace('{n}',nx):x.pkAll)+'</p><p class="muted sg-n">'+x.note+'</p>'}
+}catch(e){}}
+function cheerLine(n){try{const x=T(),s=cur(),a=[];if(STARS.indexOf(n)>=0)a.push(x.newStar);if(s>=2)a.push(x.cs.replace('{s}',days(s)));return a.length?'<div class="ch-c">'+a.join(' &nbsp;·&nbsp; ')+'</div>':''}catch(e){return ''}}
+document.addEventListener('click',function(e){const t=e.target;if(!t||!t.closest)return;
+if(t.closest('#nxGo,#rhGo,#spGo'))return mark();
+if(t.closest('#completeBtn')){try{if(!completed.includes(current.id))mark()}catch(x){}}},true);
+css();
+const _r=renderAll;renderAll=function(){_r.apply(this,arguments);refresh()};
+document.addEventListener('change',e=>{if(e.target&&(e.target.id==='languageSelect'||e.target.id==='lLang'))setTimeout(refresh,60)},true);
+refresh();
+window.__streak={mark,cur,cheerLine,stars:nStars,state:rd};
 })();
 </script>
 </body></html>
