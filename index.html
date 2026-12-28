@@ -1246,7 +1246,7 @@ en:{
 const sub=x=>typeof x==='string'?x.replace(/\{f\}/g,FREE).replace(/\{r\}/g,Math.max(0,((window.lessons&&lessons.length)||48)-FREE)):Array.isArray(x)?x.map(sub):(x&&typeof x==='object')?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,sub(v)])):x;
 const g=()=>sub(G[language==='en'?'en':'fr']);
 const isFree=l=>l.level==='N1'&&l.order<=FREE;
-const isSub=()=>{const s=String(authUser?.app_metadata?.subscription_status||'').toLowerCase();return s==='active'||s==='trialing';};
+const isSub=()=>{const s=String(authUser?.app_metadata?.subscription_status||'').toLowerCase();return s==='active'||s==='trialing'||(!!authUser&&window.__serverSub===authUser.id);};
 const locked=l=>!isFree(l)&&!isSub();
 window.gateIsLocked=locked;
 function money(v){try{return new Intl.NumberFormat(language==='en'?'en-GB':'fr-FR',{style:'currency',currency:CFG.currency||'EUR'}).format(v);}catch(e){return v+' '+(CFG.currency||'EUR');}}
@@ -1422,8 +1422,8 @@ function nextOf(){if(typeof lessons==='undefined'||!lessons.length||typeof compl
 const nx=lessons.find(l=>!completed.includes(l.id));if(!nx)return null;
 const dn=[...lessons].reverse().find(l=>completed.includes(l.id));
 return{next:true,lesson:nx.id,last:dn?dn.id:null,t:+localStorage.getItem('ga_done_t')||0}}
-function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V98'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
-e.textContent='Version V98'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
+function stamp(){const e=document.getElementById('verStamp');if(!e)return;if(phone()){const n=nextOf();e.textContent='Version V99'+(n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:'');return}const o=rd();
+e.textContent='Version V99'+(()=>{const n=nextOf();return n&&n.last?' · '+(lg()==='en'?'last lesson completed':'dernière leçon validée')+' : '+(lessons.find(l=>l.id===n.last)||{}).order:''})()+(o?' · '+(lg()==='en'?'saved position':'position enregistrée')+' : '+label(o)+(o.y>0?' ('+o.y+' px)':'')+' · '+ago(o.t):'')}
 stamp();setInterval(stamp,3000);
 window.__resumeSnap=snap;
 })();
@@ -1675,6 +1675,41 @@ const _r=renderAll;renderAll=function(){_r.apply(this,arguments);refresh()};
 document.addEventListener('change',e=>{if(e.target&&(e.target.id==='languageSelect'||e.target.id==='lLang'))setTimeout(refresh,60)},true);
 refresh();
 window.__streak={mark,cur,cheerLine,stars:nStars,state:rd};
+})();
+</script>
+<script id="remote-lessons">
+(function(){
+const X={
+fr:{load:'Chargement de la leçon…',signin:'Connecte-toi pour ouvrir cette leçon.',locked:'Cette leçon est réservée aux abonnés.',plans:'Voir les formules',back:'Retour au catalogue',fail:'Impossible de charger la leçon. Vérifie ta connexion, puis réessaie.',retry:'Réessayer'},
+en:{load:'Loading the lesson…',signin:'Sign in to open this lesson.',locked:'This lesson is for subscribers.',plans:'See the plans',back:'Back to the catalog',fail:'Could not load the lesson. Check your connection, then try again.',retry:'Try again'}};
+const T=()=>X[language==='en'?'en':'fr'];
+let seq=0;
+function box(html){show('detail');const d=document.getElementById('lessonDetail');if(d)d.innerHTML='<div class="panel" role="status">'+html+'</div>'}
+function wire(id){
+ const b=document.getElementById('rlBack');if(b)b.onclick=()=>show('catalog');
+ const p=document.getElementById('rlPlans');if(p)p.onclick=()=>{if(window.showPaywall)window.showPaywall()};
+ const r=document.getElementById('rlRetry');if(r)r.onclick=()=>openLesson(id);
+}
+const _o=openLesson;
+openLesson=function(id){
+ const l=(lessons||[]).find(x=>x.id===id);
+ if(!l||l.data)return _o.apply(this,arguments);
+ const my=++seq,t=T();
+ if(!supabaseClient||!authUser){box('<p>'+t.signin+'</p>');return}
+ box('<p class="muted">'+t.load+'</p>');
+ let q;
+ try{q=supabaseClient.from('lesson_contents').select('content').eq('lesson_id',id).maybeSingle()}catch(e){q=Promise.resolve({error:e})}
+ Promise.resolve(q).then(res=>{
+  if(my!==seq)return;
+  const T2=T(),row=res&&res.data,err=res&&res.error;
+  if(err){box('<p>'+T2.fail+'</p><p><button class="action" id="rlRetry">'+T2.retry+'</button> <button class="action" id="rlBack">'+T2.back+'</button></p>');wire(id);return}
+  if(!row||!row.content){box('<p><b>'+T2.locked+'</b></p><p><button class="action" id="rlPlans">'+T2.plans+'</button> <button class="action" id="rlBack">'+T2.back+'</button></p>');wire(id);return}
+  l.data=row.content;
+  try{if(lessons.indexOf(l)>=(Number.isFinite((window.GUITAR_ACADEMY_PRICING||{}).freeLessons)?window.GUITAR_ACADEMY_PRICING.freeLessons:5))window.__serverSub=authUser&&authUser.id}catch(e){}
+  _o.call(window,id);
+ }).catch(()=>{if(my!==seq)return;const T2=T();box('<p>'+T2.fail+'</p><p><button class="action" id="rlRetry">'+T2.retry+'</button></p>');wire(id)});
+};
+window.__remoteLessons={cached:()=>lessons.filter(l=>l.data).length};
 })();
 </script>
 </body></html>
