@@ -11,6 +11,6 @@ window.GUITAR_ACADEMY_PRICING = Object.freeze({
   freeLessons: 5,
   currency: 'EUR',
   contactEmail: 'contact@riffoctav.com',
-  monthly: { price: 7.99, checkoutUrl: '' },
-  yearly:  { price: 79.99, checkoutUrl: '' }
+  monthly: { price: 8.99, checkoutUrl: '' },
+  yearly:  { price: 89.90, checkoutUrl: '' }
 });
